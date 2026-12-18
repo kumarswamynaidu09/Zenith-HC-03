@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -27,6 +28,25 @@ import type { HealthResponse, WeekSummary } from "../api/types";
 import { isPathAllowedForRole, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "./VisualWidgets";
 
+export function ThemeToggle() {
+  const [light, setLight] = useState(() => document.documentElement.dataset.theme === "light");
+  function switchTheme() {
+    const next = light ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    setLight(!light);
+    try {
+      localStorage.setItem("lumera-theme", next);
+    } catch {
+      // The current document still reflects the selected theme.
+    }
+  }
+  return (
+    <button className="theme-toggle" type="button" aria-label="Light mode" aria-pressed={light} onClick={switchTheme}>
+      <span aria-hidden="true" />{light ? "Light" : "Dark"}
+    </button>
+  );
+}
+
 interface AppShellProps {
   title: string;
   description: string;
@@ -47,6 +67,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const reducedMotion = useReducedMotion();
+  const nav = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>(".active");
+    if (link && nav.current) {
+      nav.current.scrollLeft = link.offsetLeft - (nav.current.clientWidth - link.offsetWidth) / 2;
+    }
+  }, [location.pathname, collapsed, navOpen]);
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -115,7 +143,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-screen={location.pathname.slice(1)}>
       {navOpen && (
         <div
           onClick={() => setNavOpen(false)}
@@ -148,9 +176,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           </button>
         </div>
 
-        <nav className="sidebar-nav">
-          <div className="nav-section-label">{collapsed ? "Core" : "Platform"}</div>
-          {primaryNav.map((item) => {
+        <nav className="sidebar-nav" ref={nav}>
+          {[...primaryNav, ...secondaryNav].map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -161,35 +188,19 @@ export const AppShell: React.FC<AppShellProps> = ({
                 title={collapsed ? item.label : undefined}
                 aria-label={item.label}
               >
-                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
-                {!collapsed && <span>{item.label}</span>}
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
+                      transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }} />}
+                    <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
+                    {!collapsed && <span>{item.label}</span>}
+                  </>
+                )}
               </NavLink>
             );
           })}
-          {secondaryNav.length > 0 && (
-            <>
-              <div className="nav-section-label" style={{ marginTop: 10 }}>
-                {collapsed ? "Ops" : "Role Operations"}
-              </div>
-              {secondaryNav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-                    onClick={() => setNavOpen(false)}
-                    title={collapsed ? item.label : undefined}
-                    aria-label={item.label}
-                  >
-                    <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
-                    {!collapsed && <span>{item.label}</span>}
-                  </NavLink>
-                );
-              })}
-            </>
-          )}
         </nav>
+        <ThemeToggle />
 
         <div className="sidebar-footer">
           <Link
@@ -203,7 +214,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               color: "var(--moss)",
               textDecoration: "none",
               fontWeight: 500,
-              marginBottom: collapsed ? 0 : 8,
+              marginBottom: 0,
             }}
           >
             <Activity size={14} />
@@ -301,8 +312,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                       borderRadius: 99,
                       fontSize: 11,
                       fontWeight: active ? 700 : 500,
-                      background: active ? "var(--moss)" : st.allowed ? "rgba(255,255,255,0.75)" : "transparent",
-                      color: active ? "#fff" : st.allowed ? "var(--ink-secondary)" : "var(--ink-muted)",
+                      background: active ? "var(--moss)" : st.allowed ? "var(--surface)" : "transparent",
+                      color: active ? "var(--on-mint)" : st.allowed ? "var(--ink-secondary)" : "var(--ink-muted)",
                       border: active ? "1px solid var(--moss)" : "1px solid var(--hairline)",
                     }}
                   >
