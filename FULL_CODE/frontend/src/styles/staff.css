@@ -1,29 +1,8 @@
-/* Staff workspace only. The public home page keeps its own theme. */
+/* Staff layout follows the shared paper palette, with a charcoal evening theme. */
 .app-shell {
-  --canvas: #091417;
-  --surface: #102023;
-  --raised: #182e31;
-  --line: #253b3d;
-  --ink: #f2f8f7;
-  --secondary: #c4d6d6;
-  --muted: #9cb4b6;
-  --mint: #94e6cb;
-  --on-mint: #07362e;
-  --chart-blue: #89baf5;
-  --chart-teal: #54cdb8;
-  --chart-red: #ff9795;
-  --chart-axis: var(--muted);
-  --plate: #0c191c;
-  --selected: #1a3e39;
-  --depth: 0 3px 9px #010d1217;
-  --soot: var(--ink);
-  --ink-primary: var(--ink);
-  --ink-secondary: var(--secondary);
-  --ink-muted: var(--muted);
-  --moss: var(--mint);
-  --steel: var(--mint);
-  --hairline: var(--line);
-  --metric: var(--surface);
+  --plate: var(--surface);
+  --selected: #3f4b3e;
+  --depth: 0 3px 10px #16171232;
   background: var(--canvas);
   color: var(--ink);
   display: grid;
@@ -31,21 +10,9 @@
   transition: grid-template-columns .2s ease;
 }
 [data-theme=light] .app-shell {
-  --canvas: #f3f7f7;
-  --surface: #fff;
-  --raised: #eff5f4;
-  --line: #dfe8e7;
-  --ink: #112f31;
-  --secondary: #365457;
-  --muted: #536d70;
-  --mint: #086958;
-  --on-mint: #fff;
-  --plate: #fff;
-  --selected: #dcf4eb;
-  --chart-blue: #4671ac;
-  --chart-teal: #158b82;
-  --chart-red: #ce4c59;
-  --depth: 0 3px 10px #17494c05, 0 1px 2px #17494c08;
+  --plate: #fbf8f0;
+  --selected: #e5ece0;
+  --depth: 0 3px 12px #52452d0b, 0 1px 2px #52452d0a;
 }
 .app-shell:has(.collapsed) { grid-template-columns: 76px minmax(0,1fr); }
 .app-shell .sidebar {
@@ -85,7 +52,7 @@
 .app-shell .topbar .select { font: 600 13px var(--font-sans); padding: 9px 12px; border-radius: 10px; background: var(--raised); }
 .app-shell .week-icon { color: var(--mint); }
 .staff-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--line); padding-left: 18px; font-size: 12px; }
-.staff-profile > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #cbf1dd; color: #185d49; font-size: 16px; font-weight: 700; }
+.staff-profile > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--hero-oat); color: var(--hero-ink); font-size: 16px; font-weight: 700; }
 .staff-profile small { display: block; text-transform: capitalize; color: var(--muted); font-size: 11px; }
 .app-shell .page-title { color: var(--ink); background: none; font: 700 clamp(27px,2.4vw,38px)/1.14 var(--font-display); letter-spacing: -.05em; margin: 0 0 6px; }
 .app-shell .page-desc { font-size: 14px; max-width: 78ch; }
@@ -154,19 +121,36 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
 }
 
 .outreach {
-  position: relative; isolation: isolate; overflow: hidden; border-radius: 22px;
-  background: #0c4548; color: #fff; padding: 29px 34px;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 30%); align-items: center;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
+  color: var(--ink); padding: clamp(20px, 2.6vw, 34px);
 }
-.outreach::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg,#083c40 0%,#0c4548 30%,transparent 68%),url(/outreach.svg) right center / auto 100% no-repeat;
-}
-.outreach-label { display: flex; gap: 9px; align-items: center; font: 650 11px var(--font-sans); text-transform: uppercase; color: #acf3d7; letter-spacing: .12em; }
-.outreach h2 { font: 600 clamp(25px,2.2vw,37px)/1.15 var(--font-display); letter-spacing: -.045em; margin: 14px 0 7px; }
-.outreach p { color: #ddf4ee; margin: 0; font-size: 13px; }
+.outreach-label { display: flex; gap: 9px; align-items: center; font: 750 11px var(--font-sans); text-transform: uppercase; color: var(--mint); letter-spacing: .12em; }
+.outreach h2 { font: 630 clamp(25px,2.6vw,39px)/1.12 var(--font-display); letter-spacing: -.055em; margin: 14px 0 7px; text-wrap: balance; }
+.outreach p { color: var(--secondary); margin: 0; font-size: 13px; }
 .outreach-actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-.outreach .outreach-actions .btn { color: white; border-color: #ffffff50; background: #06383d66; padding-inline: 18px; }
-.outreach .outreach-actions .btn.btn-primary { color: #08382f; background: #b8f5d6; border-color: transparent; }
+.outreach-actions .btn { padding-inline: 18px; }
+.outreach-pebbles {
+  position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px; align-items: end; padding: 12px 10px 19px; isolation: isolate;
+}
+.outreach-pebbles::before {
+  content: ""; position: absolute; z-index: -1; inset: 20% 1% 0;
+  border: 1px solid color-mix(in srgb,var(--hero-oat) 60%,transparent);
+  border-radius: 50%; transform: rotate(-7deg);
+  background: color-mix(in srgb,var(--hero-oat) 13%,transparent);
+}
+.outreach-pebbles .pebble-character { width: 100%; max-width: 76px; }
+.outreach-pebbles .pebble-character:nth-child(2) { translate: 0 -15%; transform: rotate(-7deg); }
+.outreach-pebbles .pebble-character:nth-child(3) { translate: 0 -36%; transform: rotate(10deg); }
+.outreach-pebbles .pebble-face { gap: clamp(5px,.7vw,10px); }
+.outreach-pebbles .pebble-eye { width: 4px; height: 6px; }
+.outreach-pebbles .pebble-smile { width: 7px; height: 5px; border-width: 1px; }
+.outreach-pebbles .pebble-face::before,.outreach-pebbles .pebble-face::after { width: 5px; height: 4px; }
+@media(max-width:740px) {
+  .outreach-pebbles { width: min(225px,100%); justify-self: end; margin-top: 22px; }
+}
 .app-shell[data-screen=dashboard] .kpi-label { display: flex; align-items: center; gap: 8px; }
 .app-shell[data-screen=dashboard] .kpi-label svg { color: var(--chart-blue); flex-shrink: 0; }
 .app-shell[data-screen=dashboard] .kpi-card:nth-child(2) :is(svg,.kpi-sub) { color: var(--danger); }
@@ -184,44 +168,32 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
 .risk-spectrum > div:last-child > div { padding: 5px 0; }
 .risk-spectrum strong { margin-left: auto; }
 .app-shell[data-screen=dashboard] .clinical td:last-child { font-size: 14px; }
-@media(max-width:1350px) {
-  .outreach::before { background-image: linear-gradient(90deg,#083c40,#0c4548 39%,transparent 76%),url(/outreach.svg); background-position: center, right -75px center; }
-}
 @media(max-width:1100px) {
   .overview-charts { grid-template-columns: minmax(0,1fr); }
-  .outreach::before { background-position: center, right -110px center; }
 }
 @media(max-width:740px) {
-  .outreach { padding: 22px 20px 122px; }
-  .outreach::before { background: linear-gradient(180deg,#0c4548 0%, #0c4548 49%,transparent 75%),url(/outreach.svg) right bottom / auto 158px no-repeat; }
+  .outreach { grid-template-columns: 1fr; padding: 20px; }
   .outreach-actions { gap: 6px; margin-top: 15px; }
   .outreach .outreach-actions .btn { padding: 10px 12px; font-size: 12px; }
   .overview-charts { gap: 14px; }
 }
 
 /* Authentication */
-.staff-login { background: linear-gradient(160deg,#e7f6ef,#fbfcfa 48%,#dbeee9); }
-.staff-login .login-crowd { opacity: .45; }
+.staff-login { background: var(--canvas); }
+.staff-login .login-crowd { opacity: .22; }
 .staff-login .login-content { padding-bottom: max(120px,10vw); }
-.staff-login .credentials { background: white; overflow: hidden; position: relative; }
-.staff-login .credentials::after {
-  content: ""; display: block; margin: 20px -28px -28px; height: 165px;
-  background: #0c4548 url(/outreach.svg) right bottom / cover no-repeat;
-}
+.staff-login .credentials { background: var(--surface); overflow: hidden; position: relative; }
 .staff-login .credentials h1 { max-width: 370px; }
-.staff-login .credentials .btn.btn-primary { background: #0b594e; border-color: #0b594e; }
-.staff-login .role-directory { background: #ffffffeb; }
-.staff-login .role-card { background: white; }
-.staff-login .role-card:is(:hover,[aria-pressed=true]) { background: #e7f6ef; border-color: #43846d !important; }
-.staff-login .role-card svg { flex-shrink: 0; color: #136957; }
-.staff-login .role-card .badge { background: transparent; border: 0; font-family: var(--font-sans); color: #136957; padding: 0; }
-.staff-login .role-card > div > svg { width: 32px; height: 32px; padding: 7px; background: #e7f6ef; border-radius: 10px; }
+.staff-login .role-directory { background: var(--surface); }
+.staff-login .role-card { background: var(--surface); }
+.staff-login .role-card:is(:hover,[aria-pressed=true]) { background: var(--raised); border-color: var(--mint) !important; }
+.staff-login .role-card svg { flex-shrink: 0; color: var(--mint); }
+.staff-login .role-card .badge { background: transparent; border: 0; font-family: var(--font-sans); color: var(--mint); padding: 0; }
+.staff-login .role-card > div > svg { width: 32px; height: 32px; padding: 7px; background: var(--raised); border-radius: 10px; }
 @media(max-width:960px) {
   .staff-login .login-content { max-width: 590px !important; }
-  .staff-login .credentials::after { height: 95px; }
 }
 @media(max-width:580px) {
-  .staff-login .credentials::after { margin: 18px -18px -18px; }
   .staff-login .role-card .badge { margin-left: 42px; }
 }
 

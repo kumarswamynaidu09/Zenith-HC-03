@@ -7,9 +7,9 @@
     <script>
       try {
         document.documentElement.dataset.theme =
-          localStorage.getItem("lumera-theme") === "light" ? "light" : "dark";
+          localStorage.getItem("lumera-theme") === "dark" ? "dark" : "light";
       } catch {
-        document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.theme = "light";
       }
     </script>
   </head>

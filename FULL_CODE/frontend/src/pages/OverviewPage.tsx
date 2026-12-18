@@ -1,3 +1,4 @@
+import { PebbleFace } from "../components/LandingPebble";
 import { PatientPreview } from "../components/PatientPreview";
 import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useState } from "react";
@@ -98,8 +99,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
 
   return (
     <div className="workspace-stack">
-      <section className="outreach living-outreach" aria-label="Weekly Outreach Allocation">
-        <div className="outreach-ripples" aria-hidden="true"><i /><i /><i /></div>
+      <section className="outreach" aria-label="Weekly Outreach Allocation">
         <div>
           <div className="outreach-label"><PhoneCall size={15} /> Weekly Outreach Allocation</div>
           <h2>{d.selected_patient_count} {d.selected_patient_count === 1 ? "patient" : "patients"} selected for outreach</h2>
@@ -110,6 +110,9 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
             </button>
             <button type="button" className="btn" onClick={() => navigate("/patients")}>All Patients</button>
           </div>
+        </div>
+        <div className="outreach-pebbles" aria-hidden="true">
+          <PebbleFace color="mint" /><PebbleFace color="oat" /><PebbleFace color="peach" /><PebbleFace color="sky" />
         </div>
       </section>
       {/* Focused 4-Metric KPI Strip */}
