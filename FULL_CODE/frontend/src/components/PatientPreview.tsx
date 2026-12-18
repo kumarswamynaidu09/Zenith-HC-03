@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Eye, X } from "lucide-react";
 import { gsap } from "gsap";
-import { AnatomyFocusViewer } from "./AnatomyFocusViewer";
+import { AnatomyFocusViewer, resolveAnatomyFocus } from "./AnatomyFocusViewer";
+import { AnatomyAtlasFrame, preloadAnatomyPreview } from "./AnatomyAtlasFrame";
+import { LiquidGauge } from "./reactbits/LiquidGauge";
 import { apiRequest } from "../api/client";
 import { diagnosisLabels } from "./diagnosisLabels";
 
@@ -23,6 +25,7 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
   const id = useId();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [atlasFailed, setAtlasFailed] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
   const detail = useQuery({
     queryKey: ["patient-detail", encounterId],
@@ -36,7 +39,7 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
     if (!row) return;
     let timer: ReturnType<typeof setTimeout>;
     function enter(event: PointerEvent) {
-      if (event.pointerType === "mouse") timer = setTimeout(() => setOpen(true), 360);
+      if (event.pointerType === "mouse") { preloadAnatomyPreview(); timer = setTimeout(() => setOpen(true), 300); }
     }
     function leave() {
       clearTimeout(timer);
@@ -56,8 +59,8 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
     function place() {
       const rect = anchor.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(370, window.innerWidth - 24);
-      const height = panel.current?.offsetHeight || Math.min(490, window.innerHeight - 24);
+      const width = Math.min(430, window.innerWidth - 24);
+      const height = panel.current?.offsetHeight || Math.min(590, window.innerHeight - 24);
       setPosition({
         left: Math.max(12, Math.min(rect.right + 12, window.innerWidth - width - 12)),
         top: Math.max(12, Math.min(rect.top - 30, window.innerHeight - height - 12)),
@@ -100,6 +103,9 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
   const displayAge = obs.age ?? age;
   const displaySex = obs.sex ?? sex;
   const patient = detail.data?.patient_id || patientId || encounterId;
+  const focus = resolveAnatomyFocus({ dxCode: dx, department: obs.department || department, procedures: obs.procedures });
+  const canShowAnatomy = Boolean(dx || department || obs.department);
+  const riskTone = risk >= .2 ? "var(--danger)" : risk >= .1 ? "var(--warn)" : "var(--mint)";
   return (
     <>
       <button ref={anchor} type="button" className="patient-preview-trigger" aria-label={`Preview patient ${patientId || encounterId}`} aria-expanded={open} aria-controls={open ? id : undefined}
@@ -116,8 +122,16 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
           </div>
           <div className="preview-demographics">{displayAge != null ? `${displayAge} years` : "Age unavailable"}{displaySex ? ` · ${displaySex}` : ""} · {obs.department || department || "Department unavailable"}</div>
           <div className="preview-diagnosis"><small>Recorded diagnosis</small><strong>{description || dx || (detail.isFetching ? "Loading diagnosis…" : "Diagnosis unavailable")}</strong>{description && dx && <span>{dx}</span>}</div>
-          {dx || department || obs.department ? <AnatomyFocusViewer dxCode={dx} department={obs.department || department} procedures={obs.procedures} riskScore={risk} previewOnly /> : <div className="preview-loading">{detail.isError ? "Patient details unavailable" : "Loading patient anatomy…"}</div>}
-          <div className="preview-footer"><span>Clinical region is schematic</span><strong>{(risk * 100).toFixed(1)}% risk</strong></div>
+          {canShowAnatomy ? (
+            <div className="preview-3d-chamber">
+              <div className="preview-3d-topline"><span className="preview-live-dot" />3D anatomy · {focus.label}</div>
+              {atlasFailed ? <AnatomyFocusViewer dxCode={dx} department={obs.department || department} procedures={obs.procedures} riskScore={risk} previewOnly />
+                : <AnatomyAtlasFrame primary={focus.id} onSelect={() => {}} onFallback={() => setAtlasFailed(true)} preview />}
+              <div className="preview-3d-glass" aria-hidden="true" />
+              <div className="preview-scan" aria-hidden="true" />
+            </div>
+          ) : <div className="preview-loading">{detail.isError ? "Patient details unavailable" : "Loading patient anatomy…"}</div>}
+          <div className="preview-footer"><span>Region inferred from recorded diagnosis</span><span className="preview-risk-reading"><LiquidGauge value={risk} size={35} showValue={false} tone={riskTone} ambient /><strong>{(risk * 100).toFixed(1)}% risk</strong></span></div>
         </div>, document.body)}
     </>
   );
