@@ -59,7 +59,7 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
 
   return (
     <div>
-      <div className="panel" style={{ marginBottom: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+      <div className="panel filter-strip" style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input
             className="input"
