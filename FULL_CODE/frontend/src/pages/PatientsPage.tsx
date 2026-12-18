@@ -154,7 +154,11 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
                     <td>{p.age} / {p.sex}</td>
                     <td>{p.department}</td>
                     <td className="mono">{p.primary_dx_norm}</td>
-                    <td className="mono" style={{ fontWeight: 700 }}>{(p.calibrated_risk_score * 100).toFixed(1)}%</td>
+                    <td>
+                      <span className={`badge ${p.calibrated_risk_score >= 0.2 ? "badge-danger" : p.calibrated_risk_score >= 0.1 ? "badge-warn" : "badge-ok"}`}>
+                        {(p.calibrated_risk_score * 100).toFixed(1)}%
+                      </span>
+                    </td>
                     <td>
                       <div style={{ fontWeight: 500 }}>{p.primary_intervention}</div>
                       {p.clinical_risk_category?.category_label && (
