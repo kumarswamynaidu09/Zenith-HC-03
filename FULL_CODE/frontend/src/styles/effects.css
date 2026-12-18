@@ -72,6 +72,7 @@
 }
 
 /* Data visualization and restrained interaction feedback. */
+.modal-center > :first-child > div:has(.review-gauge) { flex: 1; min-width: 0; }
 .review-gauge { float: left; margin-right: 12px; }
 .anatomy-focus__risk .liquid-gauge { float: none; }
 .anatomy-focus__risk > div:first-child { position: relative; padding-left: 54px; min-height: 46px; justify-content: center; }
@@ -112,8 +113,8 @@
   .app-shell :is(.journey-step,.model-steps > div,.btn,.nav-link,.pdf-target):is(:hover,:active) { transform: none; }
 }
 @media(max-width:620px) {
-  .nurse-focus { padding: 16px; gap: 10px; flex-wrap: wrap; }
-  .nurse-focus > div:nth-child(2) { flex: 1; min-width: 0; }
+  .nurse-focus { padding: 16px; gap: 10px; display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: start; }
+  .nurse-focus > div:nth-child(2) { min-width: 0; }
   .nurse-focus-icon { width: 40px; height: 40px; }
-  .nurse-focus > button { margin-left: 50px; }
+  .nurse-focus > button { grid-column: 2; justify-self: start; margin-left: 0; }
 }

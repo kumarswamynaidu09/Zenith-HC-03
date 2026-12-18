@@ -133,7 +133,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
           <div className="kpi-label"><HeartPulse size={17} aria-hidden="true" />Average Predicted Risk</div>
           <div className="overview-risk">
             <div>
-              <div className="kpi-value"><CountUp to={avgRiskPct} decimals={1} suffix="%" /></div>
+              <div className="kpi-value">{avgRiskPct.toFixed(1)}%</div>
               <div className="kpi-sub">Calibrated weekly mean</div>
             </div>
             <LiquidGauge value={avgRiskPct / 100} size={60} showValue={false} ambient tone="var(--warn)" />
