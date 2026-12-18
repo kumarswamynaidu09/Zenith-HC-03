@@ -1,9 +1,16 @@
+import "../styles/staff.css";
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  CalendarDays,
+  ChevronDown,
+  Moon,
+  Sun,
+  Route,
+  X,
   ArrowUpRight,
   BarChart3,
   Bot,
@@ -42,7 +49,7 @@ export function ThemeToggle() {
   }
   return (
     <button className="theme-toggle" type="button" aria-label="Light mode" aria-pressed={light} onClick={switchTheme}>
-      <span aria-hidden="true" />{light ? "Light" : "Dark"}
+      {light ? <Moon size={17} /> : <Sun size={17} />}<span>{light ? "Dark mode" : "Light mode"}</span>
     </button>
   );
 }
@@ -75,7 +82,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   React.useEffect(() => {
     const link = nav.current?.querySelector<HTMLElement>(".active");
     if (link && nav.current) {
-      nav.current.scrollLeft = link.offsetLeft - (nav.current.clientWidth - link.offsetWidth) / 2;
+      nav.current.scrollTop = link.offsetTop - (nav.current.clientHeight - link.offsetHeight) / 2;
     }
   }, [location.pathname, collapsed, navOpen]);
   const flowStages = [
@@ -142,6 +149,12 @@ export const AppShell: React.FC<AppShellProps> = ({
     { to: "/audit", label: "Audit History", icon: ShieldCheck, perm: "audit:read" },
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
+  const groups = [
+    { name: "Patient care", links: primaryNav.filter(item => ["/dashboard", "/registration", "/patients", "/call-list", "/recovery"].includes(item.to)) },
+    { name: "Coordination", links: [...primaryNav, ...secondaryNav].filter(item => ["/agent-activity", "/care-journey", "/team-workload", "/connected-care"].includes(item.to)) },
+    { name: "Insights & oversight", links: [...primaryNav, ...secondaryNav].filter(item => ["/risk-analytics", "/fairness", "/model-info", "/config", "/audit"].includes(item.to)) },
+  ];
+
   return (
     <div className="app-shell" data-screen={location.pathname.slice(1)}>
       {navOpen && (
@@ -165,6 +178,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
             )}
           </div>
+          <button className="mobile-close btn" type="button" aria-label="Close navigation" onClick={() => setNavOpen(false)}><X size={18} /></button>
           <button
             type="button"
             className="sidebar-collapse-btn"
@@ -177,7 +191,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         <nav className="sidebar-nav" ref={nav}>
-          {[...primaryNav, ...secondaryNav].map((item) => {
+          {groups.map(group => group.links.length > 0 && (
+            <div key={group.name} className="nav-section">
+              {!collapsed && <div className="nav-category">{group.name}</div>}
+              {group.links.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -192,13 +209,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <>
                     {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
                       transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }} />}
-                    <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
+                    <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
                     {!collapsed && <span>{item.label}</span>}
                   </>
                 )}
               </NavLink>
             );
-          })}
+              })}
+            </div>
+          ))}
         </nav>
         <ThemeToggle />
 
@@ -243,6 +262,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             >
               <Menu size={15} />
             </button>
+            <CalendarDays className="week-icon" size={17} />
             <label htmlFor="global-week-select" style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-secondary)" }}>
               Discharge week
             </label>
@@ -276,13 +296,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ? "Backend offline"
                 : `${healthQ.data?.indexed_encounters ?? "..."} discharges indexed`}
             </span>
-            <span
-              className="badge badge-neutral mono"
-              title={`Signed in as ${user?.display_name || "Staff"} (${user?.role || "unknown"})`}
-              style={{ fontSize: 12, padding: "5px 10px" }}
-            >
-              {user?.display_name || user?.username} · {user?.role?.replace("_", " ")}
-            </span>
+            <div className="staff-profile" title={`Signed in as ${user?.display_name || "Staff"} (${user?.role || "unknown"})`}>
+              <span aria-hidden="true">{(user?.display_name || user?.username || "S").slice(0,1)}</span>
+              <div><strong>{user?.display_name || user?.username}</strong>
+                <small>{user?.role?.replaceAll("_", " ")}</small>
+              </div>
+            </div>
             <button
               type="button"
               className="btn btn-sm"
@@ -298,48 +317,23 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         <div className="page-header" style={{ paddingBottom: 6 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 420px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-              {flowStages.map((st, i) => {
-                const active = st.activePaths.includes(location.pathname);
-                const pill = (
-                  <span
-                    key={st.step}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      padding: "3px 9px",
-                      borderRadius: 99,
-                      fontSize: 11,
-                      fontWeight: active ? 700 : 500,
-                      background: active ? "var(--moss)" : st.allowed ? "var(--surface)" : "transparent",
-                      color: active ? "var(--on-mint)" : st.allowed ? "var(--ink-secondary)" : "var(--ink-muted)",
-                      border: active ? "1px solid var(--moss)" : "1px solid var(--hairline)",
-                    }}
-                  >
-                    <span className="mono" style={{ fontSize: 10 }}>{st.step}.</span>
-                    {st.label}
-                  </span>
-                );
-                return (
-                  <React.Fragment key={st.step}>
-                    {i > 0 && <span style={{ color: "var(--ink-muted)", fontSize: 11 }}>→</span>}
-                    {st.allowed && !active ? (
-                      <Link to={st.to} style={{ textDecoration: "none" }}>
-                        {pill}
-                      </Link>
-                    ) : (
-                      pill
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
             <div>
               <h1 className="page-title">{title}</h1>
               <p className="page-desc">{description}</p>
             </div>
           </div>
+          <details className="flow-menu" key={location.pathname}>
+            <summary className="btn"><Route size={16} />Care workflow<ChevronDown size={14} /></summary>
+            <div>
+              {flowStages.map(st => {
+                const active = st.activePaths.includes(location.pathname);
+                const label = <><b>{st.step}</b>{st.label}</>;
+                return st.allowed && !active
+                  ? <Link key={st.step} to={st.to}>{label}<ArrowUpRight size={14} /></Link>
+                  : <span key={st.step} aria-current={active ? "step" : undefined}>{label}</span>;
+              })}
+            </div>
+          </details>
           {actions && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{actions}</div>}
         </div>
 
