@@ -23,6 +23,7 @@ const additionalParts: Record<string, AnatomyRegionId> = {
 
 let atlasDocument: Promise<string> | undefined;
 let previewDocument: Promise<string> | undefined;
+let landingDocument: Promise<string> | undefined;
 function loadAtlas() {
   atlasDocument ??= fetch("/assets/anatomy-atlas.html").then((response) => {
     if (!response.ok) throw new Error("Atlas could not be loaded");
@@ -61,15 +62,37 @@ function loadPreviewAtlas() {
   return previewDocument;
 }
 
+function loadLandingAtlas() {
+  landingDocument ??= loadPreviewAtlas().then(html => html
+    .replace("info:`#087d80`", "info:`#7ef2dd`")
+    .replace("intensity:1.4,color:`#ffebd6`", "intensity:2.25,color:`#69e8d9`")
+    .replace('label:"Clinical region"', 'label:yj.find(item => item.id === partId)?.displayName || "Clinical region"')
+    .replace('fallback:$.jsx(`p`,{children:`WebGL 2 is required to display anatomy.`})',
+      'fallback:$.jsx(function AtlasFallback(){O.useEffect(()=>{window.parent.postMessage({type:"lumera-atlas-unavailable"},"*")},[]);return null},{})')
+    .replace("</head>", `<style>
+      html,body,#root,#root main,.av{background:#081619!important;color:#c8ede6}
+      .av-stage{background:radial-gradient(ellipse at 50% 73%,#1d5752 0%,#123337 24%,#08171d 65%,#071215 100%)!important}
+      .av-stage:before{background-image:linear-gradient(#65e8d516 1px,transparent 1px),linear-gradient(90deg,#65e8d516 1px,transparent 1px);mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+      .av-stage:after{bottom:5%;height:12%;left:25%;right:25%;border:1px solid #79ffe573;box-shadow:0 0 26px #24dec455,0 0 0 12px #55e9cf11,0 0 0 26px #4fd6c20e,inset 0 0 24px #49f5d836}
+      .av-note{background:#0b2427ed!important;border-color:#75e6d464!important;color:#cafff1!important;font-size:11px!important;text-shadow:0 1px 4px #062623!important}
+      .av-note:after{box-shadow:0 0 0 2px #c3fff0,0 0 12px #7ef2dd!important}
+      .av-note span{color:#cafff1;font-style:normal}
+      .av progress{accent-color:#85e8d4}
+    </style></head>`))
+    .catch(error => { landingDocument = undefined; throw error; });
+  return landingDocument;
+}
+
 export function preloadAnatomyPreview() {
   void loadPreviewAtlas().catch(() => {});
 }
 
-export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = false }: {
+export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = false, landing = false }: {
   primary: AnatomyRegionId;
   onSelect: (region: AnatomyRegionId) => void;
   onFallback: () => void;
   preview?: boolean;
+  landing?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [document, setDocument] = useState<string>();
@@ -77,10 +100,10 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
 
   useEffect(() => {
     let cancelled = false;
-    (preview ? loadPreviewAtlas() : loadAtlas()).then((html) => { if (!cancelled) setDocument(html); })
+    (landing ? loadLandingAtlas() : preview ? loadPreviewAtlas() : loadAtlas()).then((html) => { if (!cancelled) setDocument(html); })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, [preview]);
+  }, [landing, preview]);
 
   function sendFocus() {
     const parts = atlasParts[primary];
@@ -91,6 +114,7 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== "null") return;
       if (event.data?.type === "lumera-atlas-ready") sendFocus();
+      if (landing && event.data?.type === "lumera-atlas-unavailable") onFallback();
       if (event.data?.type !== "lumera-atlas-part" || typeof event.data.partId !== "string") return;
       const part = event.data.partId;
       const region = (Object.keys(atlasParts) as AnatomyRegionId[]).find((id) => atlasParts[id].includes(part));
@@ -100,14 +124,14 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
     window.addEventListener("message", receive);
     sendFocus();
     return () => window.removeEventListener("message", receive);
-  }, [primary, onSelect]);
+  }, [primary, onSelect, onFallback, landing]);
 
   return (
-    <div className={`anatomy-atlas ${preview ? "anatomy-atlas--preview" : ""}`}>
+    <div className={`anatomy-atlas ${landing ? "anatomy-atlas--landing" : preview ? "anatomy-atlas--preview" : ""}`}>
       {failed ? <div className="anatomy-atlas__status">3D atlas unavailable. <button type="button" onClick={onFallback}>Use body map</button></div>
         : !document ? <div className="anatomy-atlas__status">Loading the interactive 3D atlas…</div>
-          : <iframe ref={frame} title={preview ? "3D anatomy patient preview" : "Interactive 3D anatomy atlas"} srcDoc={document} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={sendFocus} />}
-      <div className="anatomy-atlas__caption"><span>{preview ? "3D anatomical reference" : "Drag to rotate · Scroll to zoom · Select an organ"}</span><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D · CC BY 4.0</a></div>
+          : <iframe ref={frame} title={landing ? "Lumera interactive anatomy atlas" : preview ? "3D anatomy patient preview" : "Interactive 3D anatomy atlas"} srcDoc={document} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={sendFocus} />}
+      <div className="anatomy-atlas__caption"><span>{landing ? "Drag to rotate · Select an organ" : preview ? "3D anatomical reference" : "Drag to rotate · Scroll to zoom · Select an organ"}</span><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D · CC BY 4.0</a></div>
     </div>
   );
 }

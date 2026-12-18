@@ -3,8 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   Activity,
-  AlertTriangle,
-  ArrowDown,
   ArrowRight,
   Bell,
   HeartPulse,
@@ -16,24 +14,20 @@ import {
 } from "lucide-react";
 import { roleHomePath, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "../components/VisualWidgets";
-import Grainient from "../components/reactbits/Grainient";
-import { BlurReveal, prefersReducedMotion, SplitTextReveal } from "../components/reactbits/MotionPrimitives";
+import { prefersReducedMotion } from "../components/reactbits/MotionPrimitives";
+import { LandingAnatomyHero } from "../components/LandingAnatomyHero";
+import "../styles/landing-atlas.css";
 import {
-  HeroForecastVisual,
   ScrollDriverBars,
   ScrollFairnessBars,
-  ScrollFlowBackdrop,
   ScrollRiskHistogram,
 } from "../components/ScrollVisuals";
 
 export const LoginPage: React.FC = () => {
-  const { user, enterOfflineRole } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const pathwayRef = useRef<HTMLDivElement>(null);
 
-  const [error, setError] = useState<string | null>(null);
-  const [backendDown, setBackendDown] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reduced = prefersReducedMotion();
   const canObserve = typeof IntersectionObserver !== "undefined";
@@ -53,17 +47,12 @@ export const LoginPage: React.FC = () => {
   const pathwayScale = useTransform(smoothPathway, [0, 1], reduced ? [1, 1] : [0.95, 1]);
   const pathwayY = useTransform(smoothPathway, [0, 1], reduced ? [0, 0] : [24, 0]);
 
-  const handleEnterDashboard = async () => {
+  const handleEnterDashboard = () => {
     if (user) {
       navigate(roleHomePath(user.role));
       return;
     }
     navigate("/signin");
-  };
-
-  const handleOfflinePreview = () => {
-    enterOfflineRole("coordinator");
-    navigate("/dashboard");
   };
 
   const reveal = (delay = 0) =>
@@ -77,210 +66,19 @@ export const LoginPage: React.FC = () => {
         };
 
   return (
-    <div
-      id="top"
-      className="landing"
-      style={{
-        minHeight: "100vh",
-        position: "relative",
-        color: "var(--soot)",
-        overflowX: "clip",
-      }}
-    >
-      <ScrollFlowBackdrop />
-
-      <header
-        className="glass-nav"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "100%",
-          borderRadius: 0,
-          zIndex: 50,
-          boxShadow: scrolled ? "var(--shadow-elevated)" : undefined,
-        }}
-      >
-        <div style={{ padding: "8px 10px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <a href="#top" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-            <BrandLogo size={26} />
-            <span className="mono" style={{ fontWeight: 700, fontSize: 13.5, color: "var(--soot)", letterSpacing: "0.14em" }}>
-              LUMERA
-            </span>
-          </a>
-
-          <nav className="botanical-nav-links mono" aria-label="Landing navigation" style={{ fontSize: 11.5, letterSpacing: "0.08em" }}>
-            <a href="#top" className="botanical-nav-link">HOME</a>
-            <a href="#intelligence" className="botanical-nav-link">INTELLIGENCE</a>
-            <a href="#platform" className="botanical-nav-link">PLATFORM</a>
-            <a href="#connected-care" className="botanical-nav-link">CONNECTED CARE</a>
+    <div id="top" className="landing landing-atlas">
+      <header className={`atlas-nav ${scrolled ? "is-scrolled" : ""}`}>
+        <div>
+          <a href="#top" className="atlas-brand"><BrandLogo size={31} /><span>Lumera</span></a>
+          <nav aria-label="Landing navigation">
+            <a href="#intelligence">Intelligence</a>
+            <a href="#platform">Platform</a>
+            <a href="#connected-care">Connected care</a>
           </nav>
-
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={handleEnterDashboard}
-            disabled={loading}
-            style={{ padding: "7px 16px" }}
-          >
-            <ArrowRight size={13} />
-            <span>{loading ? "Opening..." : "Workspace"}</span>
-          </button>
+          <button type="button" className="atlas-workspace" onClick={handleEnterDashboard}>Workspace <ArrowRight size={15} /></button>
         </div>
       </header>
-
-      <section
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "88px 28px 18px",
-          position: "relative",
-          zIndex: 2,
-          overflow: "hidden",
-          background: "transparent",
-          color: "var(--soot)",
-        }}
-      >
-        <div
-          aria-hidden="true"
-          className="hero-light"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 0,
-            pointerEvents: "none",
-            opacity: 0.78,
-            WebkitMaskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-            maskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-          }}
-        >
-          <Grainient
-            colors={["#090e12", "#0b1115", "#1a2227", "#183d31", "#122326"]}
-            angle={55}
-            flow={0.85}
-            silk={0.35}
-            grainAmount={0.07}
-            contrast={0.95}
-            saturation={0.92}
-          />
-        </div>
-
-        <div className="botanical-container" style={{ position: "relative", zIndex: 2, marginTop: "auto", marginBottom: "auto", width: "100%" }}>
-          <div className="grid-2" style={{ gap: 40, alignItems: "center" }}>
-            {/* Left: Clean editorial headline + Dual CTA pills */}
-            <div>
-              <h1
-                style={{
-                  margin: "0 0 28px",
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(36px, 4.4vw, 58px)",
-                  fontWeight: 600,
-                  lineHeight: 1.06,
-                  letterSpacing: "-0.02em",
-                  color: "var(--soot)",
-                  maxWidth: 540,
-                }}
-              >
-                <SplitTextReveal text="Explore post-discharge risk through calibrated clinical intelligence." delay={0.05} />
-              </h1>
-
-              <BlurReveal delayMs={220}>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-                  <a
-                    href="#intelligence"
-                    className="btn btn-primary"
-                    style={{
-                      padding: "12px 22px",
-                      fontSize: 12,
-                      letterSpacing: "0.08em",
-                    }}
-                  >
-                    <ArrowDown size={14} />
-                    <span className="mono" style={{ fontWeight: 600 }}>EXPLORE INTELLIGENCE</span>
-                  </a>
-                  <button
-                    type="button"
-                    className="glass-panel"
-                    onClick={handleEnterDashboard}
-                    disabled={loading}
-                    style={{
-                      padding: "10px 18px",
-                      borderRadius: 999,
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      flexDirection: "column",
-                      alignItems: "flex-start",
-                      textAlign: "left",
-                    }}
-                  >
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--soot)" }}>5,486 Encounters</span>
-                    <span className="mono" style={{ fontSize: 10.5, color: "var(--ink-muted)" }}>95 Signals · 50/wk Cap</span>
-                  </button>
-                </div>
-              </BlurReveal>
-
-              {error && (
-                <div className="banner banner-danger" role="alert" style={{ marginTop: 18, justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <AlertTriangle size={16} style={{ flexShrink: 0 }} />
-                    <span>{error}</span>
-                  </div>
-                  {backendDown && (
-                    <button type="button" className="btn btn-sm" onClick={handleOfflinePreview}>
-                      Open Read-Only Offline Preview <ArrowRight size={13} />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Right: 30-Day Risk Trajectory & Uncertainty Fan Visual */}
-            <HeroForecastVisual />
-          </div>
-        </div>
-
-        {/* Giant Full-Width Display Wordmark aligned with container (PlayIQ scale) */}
-        <div className="botanical-container" style={{ position: "relative", zIndex: 2, marginTop: 12, width: "100%" }}>
-          <div
-            style={{
-              fontSize: "clamp(78px, 19.5vw, 268px)",
-              fontWeight: 800,
-              lineHeight: 0.78,
-              letterSpacing: "-0.048em",
-              textAlign: "left",
-              userSelect: "none",
-              width: "100%",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span style={{ color: "var(--soot)" }}>LUM</span>
-            <span style={{ color: "var(--mint)" }}>ERA</span>
-          </div>
-          <div
-            className="mono"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 16,
-              flexWrap: "wrap",
-              fontSize: 10.5,
-              letterSpacing: "0.14em",
-              color: "var(--ink-secondary)",
-              marginTop: 18,
-              paddingTop: 12,
-              borderTop: "1px solid var(--hairline)",
-            }}
-          >
-            <span>DISCHARGE ANALYSIS</span>
-            <span>FEATURE ENGINEERING</span>
-            <span>MODEL EVALUATION</span>
-            <span>50-PATIENT PRIORITY</span>
-          </div>
-        </div>
-      </section>
+      <LandingAnatomyHero onEnter={handleEnterDashboard} />
 
       {/* SCREEN 2 & 3: INTELLIGENCE (01 Predictive + 02 Explainable) */}
       <section id="intelligence" style={{ padding: "88px 28px 40px", position: "relative", zIndex: 2 }}>
@@ -290,8 +88,7 @@ export const LoginPage: React.FC = () => {
               INTELLIGENCE
             </div>
             <h2 className="font-display" style={{ margin: 0, fontSize: "clamp(36px, 4.5vw, 56px)", fontWeight: 600, lineHeight: 1.04 }}>
-              Five quiet capabilities,{" "}
-              <span style={{ fontStyle: "italic", color: "var(--moss)" }}>one clearer view.</span>
+              Explore post-discharge risk through calibrated clinical intelligence.
             </h2>
           </motion.div>
 
@@ -542,8 +339,8 @@ export const LoginPage: React.FC = () => {
             <p style={{ margin: "0 auto 28px", fontSize: 14.5, color: "var(--ink-secondary)", maxWidth: 520, lineHeight: 1.6 }}>
               Explore real encounter predictions, weekly top-50 call prioritization, subgroup fairness audits, and frozen model transparency inside the dashboard.
             </p>
-            <button type="button" className="btn btn-primary" style={{ padding: "13px 28px", fontSize: 14.5 }} onClick={handleEnterDashboard} disabled={loading}>
-              {loading ? "Opening Lumera..." : "Enter Lumera"} <ArrowRight size={15} />
+            <button type="button" className="btn btn-primary" style={{ padding: "13px 28px", fontSize: 14.5 }} onClick={handleEnterDashboard}>
+              Enter Lumera <ArrowRight size={15} />
             </button>
           </motion.div>
         </div>
