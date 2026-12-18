@@ -23,7 +23,6 @@ const additionalParts: Record<string, AnatomyRegionId> = {
 
 let atlasDocument: Promise<string> | undefined;
 let previewDocument: Promise<string> | undefined;
-let landingDocument: Promise<string> | undefined;
 function loadAtlas() {
   atlasDocument ??= fetch("/assets/anatomy-atlas.html").then((response) => {
     if (!response.ok) throw new Error("Atlas could not be loaded");
@@ -62,34 +61,15 @@ function loadPreviewAtlas() {
   return previewDocument;
 }
 
-function loadLandingAtlas() {
-  landingDocument ??= loadPreviewAtlas().then(html => html
-    .replace("info:`#087d80`", "info:`#6945b5`")
-    .replace('label:"Clinical region"', 'label:yj.find(item => item.id === partId)?.displayName || "Clinical region"')
-    .replace("</head>", `<style>
-      html,body,#root,#root main,.av{background:#f7f2fc!important;color:#4d3869}
-      .av-stage{background:#f7f2fc!important}
-      .av-stage:before{background-image:linear-gradient(#8f76b81b 1px,transparent 1px),linear-gradient(90deg,#8f76b81b 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 78%)}
-      .av-stage:after{bottom:5%;height:10%;left:26%;right:26%;border:1px solid #9f83cc9c;box-shadow:0 0 0 10px #c1a6e32e,0 0 0 24px #c1a6e314;background:#dfd0f334}
-      .av-note{background:#fffafd!important;border-color:#c9b7e2!important;color:#53328c!important;font-size:11px!important;text-shadow:none!important}
-      .av-note:after{box-shadow:0 0 0 2px #fff,0 0 11px #a283d9!important}
-      .av-note span{color:#53328c;font-style:normal}
-      .av progress{accent-color:#7651b7}
-    </style></head>`))
-    .catch(error => { landingDocument = undefined; throw error; });
-  return landingDocument;
-}
-
 export function preloadAnatomyPreview() {
   void loadPreviewAtlas().catch(() => {});
 }
 
-export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = false, landing = false }: {
+export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = false }: {
   primary: AnatomyRegionId;
   onSelect: (region: AnatomyRegionId) => void;
   onFallback: () => void;
   preview?: boolean;
-  landing?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [document, setDocument] = useState<string>();
@@ -97,10 +77,10 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
 
   useEffect(() => {
     let cancelled = false;
-    (landing ? loadLandingAtlas() : preview ? loadPreviewAtlas() : loadAtlas()).then((html) => { if (!cancelled) setDocument(html); })
+    (preview ? loadPreviewAtlas() : loadAtlas()).then((html) => { if (!cancelled) setDocument(html); })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, [landing, preview]);
+  }, [preview]);
 
   function sendFocus() {
     const parts = atlasParts[primary];
@@ -123,11 +103,11 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
   }, [primary, onSelect]);
 
   return (
-    <div className={`anatomy-atlas ${landing ? "anatomy-atlas--landing" : preview ? "anatomy-atlas--preview" : ""}`}>
+    <div className={`anatomy-atlas ${preview ? "anatomy-atlas--preview" : ""}`}>
       {failed ? <div className="anatomy-atlas__status">3D atlas unavailable. <button type="button" onClick={onFallback}>Use body map</button></div>
         : !document ? <div className="anatomy-atlas__status">Loading the interactive 3D atlas…</div>
-          : <iframe ref={frame} title={landing ? "Lumera interactive anatomy atlas" : preview ? "3D anatomy patient preview" : "Interactive 3D anatomy atlas"} srcDoc={document} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={sendFocus} />}
-      <div className="anatomy-atlas__caption"><span>{landing ? "Drag to rotate · Select an organ" : preview ? "3D anatomical reference" : "Drag to rotate · Scroll to zoom · Select an organ"}</span><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D · CC BY 4.0</a></div>
+          : <iframe ref={frame} title={preview ? "3D anatomy patient preview" : "Interactive 3D anatomy atlas"} srcDoc={document} sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={sendFocus} />}
+      <div className="anatomy-atlas__caption"><span>{preview ? "3D anatomical reference" : "Drag to rotate · Scroll to zoom · Select an organ"}</span><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D · CC BY 4.0</a></div>
     </div>
   );
 }
