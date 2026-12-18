@@ -64,18 +64,17 @@ function loadPreviewAtlas() {
 
 function loadLandingAtlas() {
   landingDocument ??= loadPreviewAtlas().then(html => html
-    .replace("info:`#087d80`", "info:`#7ef2dd`")
-    .replace("intensity:1.4,color:`#ffebd6`", "intensity:2.25,color:`#69e8d9`")
+    .replace("info:`#087d80`", "info:`#6945b5`")
     .replace('label:"Clinical region"', 'label:yj.find(item => item.id === partId)?.displayName || "Clinical region"')
     .replace("</head>", `<style>
-      html,body,#root,#root main,.av{background:#081619!important;color:#c8ede6}
-      .av-stage{background:radial-gradient(ellipse at 50% 73%,#1d5752 0%,#123337 24%,#08171d 65%,#071215 100%)!important}
-      .av-stage:before{background-image:linear-gradient(#65e8d516 1px,transparent 1px),linear-gradient(90deg,#65e8d516 1px,transparent 1px);mask-image:radial-gradient(ellipse,#000,transparent 74%)}
-      .av-stage:after{bottom:5%;height:12%;left:25%;right:25%;border:1px solid #79ffe573;box-shadow:0 0 26px #24dec455,0 0 0 12px #55e9cf11,0 0 0 26px #4fd6c20e,inset 0 0 24px #49f5d836}
-      .av-note{background:#0b2427ed!important;border-color:#75e6d464!important;color:#cafff1!important;font-size:11px!important;text-shadow:0 1px 4px #062623!important}
-      .av-note:after{box-shadow:0 0 0 2px #c3fff0,0 0 12px #7ef2dd!important}
-      .av-note span{color:#cafff1;font-style:normal}
-      .av progress{accent-color:#85e8d4}
+      html,body,#root,#root main,.av{background:#f7f2fc!important;color:#4d3869}
+      .av-stage{background:#f7f2fc!important}
+      .av-stage:before{background-image:linear-gradient(#8f76b81b 1px,transparent 1px),linear-gradient(90deg,#8f76b81b 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 78%)}
+      .av-stage:after{bottom:5%;height:10%;left:26%;right:26%;border:1px solid #9f83cc9c;box-shadow:0 0 0 10px #c1a6e32e,0 0 0 24px #c1a6e314;background:#dfd0f334}
+      .av-note{background:#fffafd!important;border-color:#c9b7e2!important;color:#53328c!important;font-size:11px!important;text-shadow:none!important}
+      .av-note:after{box-shadow:0 0 0 2px #fff,0 0 11px #a283d9!important}
+      .av-note span{color:#53328c;font-style:normal}
+      .av progress{accent-color:#7651b7}
     </style></head>`))
     .catch(error => { landingDocument = undefined; throw error; });
   return landingDocument;

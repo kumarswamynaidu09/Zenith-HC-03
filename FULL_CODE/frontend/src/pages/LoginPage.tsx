@@ -6,8 +6,6 @@ import {
   ArrowRight,
   Bell,
   HeartPulse,
-  Lightbulb,
-  PhoneCall,
   Smartphone,
   UserCheck,
   Watch,
@@ -17,11 +15,7 @@ import { BrandLogo } from "../components/VisualWidgets";
 import { prefersReducedMotion } from "../components/reactbits/MotionPrimitives";
 import { LandingAnatomyHero } from "../components/LandingAnatomyHero";
 import "../styles/landing-atlas.css";
-import {
-  ScrollDriverBars,
-  ScrollFairnessBars,
-  ScrollRiskHistogram,
-} from "../components/ScrollVisuals";
+import { LandingIntelligence } from "../components/LandingIntelligence";
 
 export const LoginPage: React.FC = () => {
   const { user } = useAuth();
@@ -80,138 +74,7 @@ export const LoginPage: React.FC = () => {
       </header>
       <LandingAnatomyHero onEnter={handleEnterDashboard} />
 
-      {/* SCREEN 2 & 3: INTELLIGENCE (01 Predictive + 02 Explainable) */}
-      <section id="intelligence" style={{ padding: "88px 28px 40px", position: "relative", zIndex: 2 }}>
-        <div className="botanical-container">
-          <motion.div {...reveal(0)} style={{ marginBottom: 48 }}>
-            <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", color: "var(--ink-muted)", marginBottom: 8 }}>
-              INTELLIGENCE
-            </div>
-            <h2 className="font-display" style={{ margin: 0, fontSize: "clamp(36px, 4.5vw, 56px)", fontWeight: 600, lineHeight: 1.04 }}>
-              Explore post-discharge risk through calibrated clinical intelligence.
-            </h2>
-          </motion.div>
-
-          {/* 01 PREDICTIVE INTELLIGENCE */}
-          <div className="grid-2" style={{ gap: 48, alignItems: "center", marginBottom: 84 }}>
-            <motion.div {...reveal(0)}>
-              <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", color: "var(--ink-muted)", marginBottom: 10 }}>
-                01 &nbsp; PREDICTIVE INTELLIGENCE
-              </div>
-              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 600, lineHeight: 1.08 }}>
-                An estimate of 30-day unplanned readmission risk for every discharge.
-              </h3>
-              <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-secondary)", lineHeight: 1.65 }}>
-                A calibrated model reads each encounter and returns a probability a care team can reason about, not a black-box score.
-              </p>
-            </motion.div>
-
-            <motion.div className="glass-panel" {...reveal(0.1)} style={{ padding: 26, position: "relative" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600 }}>Risk distribution</span>
-                <span className="badge badge-neutral mono" style={{ fontSize: 10 }}>ILLUSTRATIVE</span>
-              </div>
-              <ScrollRiskHistogram />
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--ink-muted)", marginTop: 6 }}>
-                <span>Lower</span>
-                <span>Predicted probability</span>
-                <span>Higher</span>
-              </div>
-
-              <div className="glass-panel" style={{ position: "absolute", left: -14, bottom: -16, padding: "10px 16px" }}>
-                <div style={{ fontSize: 10.5, color: "var(--ink-muted)" }}>Horizon</div>
-                <div className="font-display" style={{ fontSize: 20, color: "var(--moss)" }}>30 days</div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* 02 EXPLAINABLE RISK */}
-          <div className="grid-2" style={{ gap: 48, alignItems: "center", marginBottom: 84 }}>
-            <motion.div className="glass-panel" {...reveal(0)} style={{ padding: 26 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600 }}>Why this estimate</span>
-                <span className="badge badge-neutral mono" style={{ fontSize: 10 }}>ILLUSTRATIVE</span>
-              </div>
-              <ScrollDriverBars />
-              <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--hairline)", fontSize: 11.5, color: "var(--ink-muted)" }}>
-                Drivers describe statistical associations, not proof of causation.
-              </div>
-            </motion.div>
-
-            <motion.div {...reveal(0.1)}>
-              <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", color: "var(--ink-muted)", marginBottom: 10 }}>
-                02 &nbsp; EXPLAINABLE RISK
-              </div>
-              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 600, lineHeight: 1.08 }}>
-                Each number arrives with its reasons.
-              </h3>
-              <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-secondary)", lineHeight: 1.65 }}>
-                Individual risk drivers show which features moved an estimate up or down, so care teams can question a prediction rather than simply accept it.
-              </p>
-            </motion.div>
-          </div>
-
-          {/* SCREEN 4: 03 (50) + 04 FAIRNESS + 05 CARE COORDINATION */}
-          <motion.div className="glass-panel" {...reveal(0)} style={{ padding: "28px 34px", marginBottom: 20, display: "flex", alignItems: "center", gap: 36, flexWrap: "wrap" }}>
-            <div className="font-display" style={{ fontSize: "clamp(56px, 7vw, 84px)", lineHeight: 0.9, color: "var(--moss)" }}>
-              50
-            </div>
-            <div style={{ flex: "1 1 320px" }}>
-              <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 6 }}>
-                03 &nbsp; WEEKLY PRIORITIZATION
-              </div>
-              <h3 className="font-display" style={{ margin: "0 0 8px", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 600 }}>
-                A weekly outreach list sized to your team.
-              </h3>
-              <p style={{ margin: 0, fontSize: 14, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-                Each week the fifty highest-priority unique patients are surfaced in order, matching the calls a coordination team can actually make.
-              </p>
-            </div>
-          </motion.div>
-
-          <div className="grid-2" style={{ gap: 20 }}>
-            <motion.div className="glass-panel" {...reveal(0.05)} style={{ padding: 28 }}>
-              <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 10 }}>
-                04 &nbsp; FAIRNESS MONITORING
-              </div>
-              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 600, lineHeight: 1.1 }}>
-                Performance checked across the people it serves.
-              </h3>
-              <p style={{ margin: "0 0 18px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-                Model behaviour is evaluated across age, sex and payer groups so gaps are seen rather than assumed away.
-              </p>
-              <ScrollFairnessBars />
-            </motion.div>
-
-            <motion.div className="glass-panel" {...reveal(0.1)} style={{ padding: 28 }}>
-              <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 10 }}>
-                05 &nbsp; CARE COORDINATION
-              </div>
-              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 600, lineHeight: 1.1 }}>
-                Insight that supports people, never replaces them.
-              </h3>
-              <p style={{ margin: "0 0 18px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-                Predictions inform human-reviewed follow-up planning. Clinicians decide what happens next.
-              </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-                {[
-                  { icon: Lightbulb, label: "Insight" },
-                  { icon: UserCheck, label: "Human review" },
-                  { icon: PhoneCall, label: "Follow-up" },
-                ].map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <div key={s.label} className="glass-subtle" style={{ padding: "14px 10px", textAlign: "center" }}>
-                      <Icon size={16} style={{ color: "var(--moss)", marginBottom: 6 }} />
-                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{s.label}</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      <LandingIntelligence />
 
       {/* SCREEN 5: PLATFORM PATHWAY */}
       <section id="platform" style={{ padding: "88px 28px", position: "relative", zIndex: 2 }}>
@@ -221,11 +84,10 @@ export const LoginPage: React.FC = () => {
               PLATFORM
             </div>
             <h2 className="font-display" style={{ margin: "0 0 12px", fontSize: "clamp(36px, 4.4vw, 54px)", fontWeight: 600, lineHeight: 1.04 }}>
-              A calm workspace for a{" "}
-              <span style={{ fontStyle: "italic", color: "var(--moss)" }}>careful decision.</span>
+              From discharge record to follow-up.
             </h2>
             <p style={{ margin: "0 auto", fontSize: 14.5, color: "var(--ink-secondary)", maxWidth: 540, lineHeight: 1.6 }}>
-              The dashboard keeps to what a coordination team needs: who is at risk, why, and who to review first.
+              Care teams can review the evidence, plan outreach within weekly capacity, and decide what happens next.
             </p>
           </motion.div>
 
@@ -269,9 +131,7 @@ export const LoginPage: React.FC = () => {
                 Planned integration — Coming in a future phase
               </div>
               <h2 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(34px, 4.2vw, 50px)", fontWeight: 600, lineHeight: 1.04 }}>
-                Beyond discharge.
-                <br />
-                <span style={{ fontStyle: "italic", color: "var(--moss)" }}>Connected care.</span>
+                Connected care after discharge.
               </h2>
               <p style={{ margin: "0 0 24px", fontSize: 14.5, color: "var(--ink-secondary)", lineHeight: 1.65 }}>
                 Today, Lumera scores readmission risk strictly from verified hospital discharge records. In a future phase, we plan to support optional post-discharge smartwatch and mobile health signals as a separate monitoring module—never mixed into the discharge-time model without clinical validation.
