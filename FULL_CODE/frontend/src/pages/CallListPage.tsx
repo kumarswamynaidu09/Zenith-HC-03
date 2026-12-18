@@ -196,7 +196,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
     <div className="workspace-stack">
       {/* Clean 4-Card Summary Strip */}
       {wl && mode === "operational" && tab !== "registry" && (
-        <div className="grid-kpi" style={{ marginBottom: 0 }}>
+        <div className="grid-kpi priority-tiers" style={{ marginBottom: 0 }}>
           <button
             type="button"
             className="kpi-card"
@@ -404,7 +404,8 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
       ) : listQ.isLoading || detailQ.isLoading ? (
         <div className="panel">Loading priority patients for {selectedWeek}...</div>
       ) : !wl ? (
-        <div className="panel" style={{ textAlign: "center", padding: "36px 20px" }}>
+        <div className="panel empty-workspace">
+          <SectionIcon size={25} aria-hidden="true" />
           <h3 style={{ margin: "0 0 6px" }}>No outreach list built for {selectedWeek} yet</h3>
           <p style={{ margin: "0 0 14px", color: "var(--text-secondary)", fontSize: 13 }}>
             Build this week’s 50-patient priority list to see who needs outreach first and why.
@@ -591,7 +592,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             <div className="modal-center" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
               <div>
-                <div className="mono" style={{ fontSize: 12, color: "var(--teal-700)", fontWeight: 700 }}>
+                <div className="mono" style={{ fontSize: 12, color: callReviewRow.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--teal-700)", fontWeight: 700 }}>
                   {callReviewRow.primary_encounter_id} · {callReviewRow.call_tier || "P2"} · {(callReviewRow.calibrated_risk_score * 100).toFixed(1)}% Risk
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: 20 }}>AI Selection Rationale &amp; Call Log</h2>
