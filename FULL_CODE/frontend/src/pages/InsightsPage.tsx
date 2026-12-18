@@ -220,8 +220,12 @@ export const InsightsPage: React.FC<{ selectedWeek: string; initialTab?: "impact
                         {(m.ece * 100).toFixed(2)}%
                       </span>
                     </td>
-                    <td className="num">{(m.recall_at_50_pooled * 100).toFixed(1)}%</td>
-                    <td className="num">{(m.share_of_call_list * 100).toFixed(1)}%</td>
+                    <td className="num">{(m.recall_at_50_pooled * 100).toFixed(1)}%
+                      {m.recall_at_50_pooled != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * m.recall_at_50_pooled}%` }} /></div>}
+                    </td>
+                    <td className="num">{(m.share_of_call_list * 100).toFixed(1)}%
+                      {m.share_of_call_list != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * m.share_of_call_list}%` }} /></div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
