@@ -80,7 +80,7 @@ export const ModelLabPage: React.FC = () => {
           </span>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 8, marginTop: 14 }}>
+        <div className="model-steps">
           {[
             "1. Clean & Normalize (ICD-10 & Lab Units)",
             "2. 95 Discharge-Time Features (Zero Leakage)",
@@ -88,8 +88,8 @@ export const ModelLabPage: React.FC = () => {
             "4. Index-Prior Calibration (ECE 0.0147)",
             "5. Duplicate Stay Harmonization",
           ].map((step) => (
-            <div key={step} style={{ padding: "8px 10px", background: "var(--bg-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", fontSize: 12, fontWeight: 600 }}>
-              {step}
+            <div key={step}>
+              <b>{step.slice(0,1)}</b>{step.slice(3)}
             </div>
           ))}
         </div>
