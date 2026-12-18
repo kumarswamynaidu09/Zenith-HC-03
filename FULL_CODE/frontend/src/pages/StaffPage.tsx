@@ -1,3 +1,4 @@
+import { Users as SectionIcon } from "lucide-react";
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, AlertTriangle, Users, ClipboardCheck } from "lucide-react";
@@ -20,7 +21,7 @@ export const StaffPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) 
   const pharmCfg = roles.pharmacist || { count: 1, available: true };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       <div className="banner banner-info" style={{ marginBottom: 0 }}>
         <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
@@ -71,7 +72,7 @@ export const StaffPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) 
       <div className="panel">
         <div className="panel-header">
           <div>
-            <h2 className="panel-title">Outreach Patients vs. Total Tasks ({selectedWeek})</h2>
+            <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Outreach Patients vs. Total Tasks ({selectedWeek})</h2>
             <div className="panel-sub">
               One patient may need more than one intervention, so total tasks can exceed unique patients assigned.
             </div>
