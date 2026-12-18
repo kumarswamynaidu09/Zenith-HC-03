@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { PebbleFace, usePebbleBounce } from "./LandingPebble";
-import { ScrollDriverBars, ScrollFairnessBars, ScrollRiskHistogram } from "./ScrollVisuals";
+import { ScrollDriverBars, ScrollFairnessBars, ScrollRiskHistogram } from "./LandingCharts";
 
 const modules = [
   {
@@ -32,6 +32,10 @@ export function LandingIntelligence({ selected, onSelect }: { selected: number; 
   useLayoutEffect(() => {
     if (!visual.current || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const animation = gsap.context(() => {
+      const bars = visual.current?.querySelectorAll(".landing-chart-bar");
+      const columns = visual.current?.querySelectorAll(".landing-chart-column");
+      if (bars?.length) gsap.from(bars, { scaleX: .12, duration: .4, stagger: .035, clearProps: "transform" });
+      if (columns?.length) gsap.from(columns, { scaleY: .12, duration: .44, stagger: .027, clearProps: "transform" });
       gsap.from(".feature-chart-heading, .feature-module h3, .feature-module p", {
         opacity: .5, y: 9, duration: .36, stagger: .05, ease: "power3.out", clearProps: "transform,opacity",
       });

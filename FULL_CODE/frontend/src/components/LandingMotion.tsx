@@ -19,11 +19,15 @@ export function LandingMotion() {
 
     function move(event: PointerEvent) {
       if (!dot || !fine.matches || reduced.matches || event.pointerType !== "mouse") return;
+      if (!(event.target instanceof Element) || !event.target.closest(controls)) {
+        hide();
+        return;
+      }
       if (!dot.classList.contains("is-visible")) gsap.set(dot, { x: event.clientX, y: event.clientY });
       moveX(event.clientX);
       moveY(event.clientY);
       dot.classList.add("is-visible");
-      dot.classList.toggle("is-over-control", event.target instanceof Element && Boolean(event.target.closest(controls)));
+      dot.classList.add("is-over-control");
     }
     function hide() { dot?.classList.remove("is-visible", "is-over-control"); }
     function splash(event: MouseEvent | PointerEvent) {
@@ -55,15 +59,20 @@ export function LandingMotion() {
           const details = entry.target.querySelectorAll(
             ".feature-controls .pebble-character, .pathway-button .pebble-character, .connected-guide .pebble-character",
           );
+          const cards = entry.target.querySelectorAll(".connected-card, .pebble-sendoff .pebble-character");
           const trails = entry.target.querySelectorAll(".connected-orbits i, .sendoff-orbit i");
           reveals.add(() => {
             const reveal = gsap.timeline({ defaults: { ease: "power3.out" } });
             if (title) reveal.from(title, { y: 14, opacity: .65, duration: .45, clearProps: "transform,opacity" });
-            reveal.from(details, {
+            if (details.length) reveal.from(details, {
               y: 13, rotation: -12, scale: .8, stagger: .07, duration: .62,
               ease: "back.out(1.6)", clearProps: "transform",
             }, 0);
-            reveal.from(trails, {
+            if (cards.length) reveal.from(cards, {
+              y: 12, opacity: .6, stagger: .065, duration: .5,
+              ease: "back.out(1.25)", clearProps: "transform,opacity",
+            }, .1);
+            if (trails.length) reveal.from(trails, {
               opacity: 0, scale: .72, stagger: .1, duration: .78, clearProps: "transform,opacity",
             }, 0);
           });

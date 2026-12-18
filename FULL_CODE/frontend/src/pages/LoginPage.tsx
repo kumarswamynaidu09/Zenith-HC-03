@@ -1,7 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import { Activity, ArrowRight, Bell, HeartPulse, Watch } from "lucide-react";
 import { roleHomePath, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "../components/VisualWidgets";
@@ -29,24 +27,13 @@ const planned = [
 export function LoginPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const reducedMotion = useReducedMotion();
-  const revealOnScroll = !reducedMotion && typeof IntersectionObserver !== "undefined";
   const [step, setStep] = useState(0);
   const [insight, setInsight] = useState(0);
   const bounce = usePebbleBounce();
   const active = pathway[step];
 
   function enterWorkspace() {
-    const destination = user ? roleHomePath(user.role) : "/signin";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
-      navigate(destination);
-      return;
-    }
-    const root = document.documentElement;
-    root.dataset.lumeraTransition = "workspace";
-    const transition = document.startViewTransition(() => flushSync(() => navigate(destination)));
-    const clear = () => { delete root.dataset.lumeraTransition; };
-    void transition.finished.then(clear, clear);
+    navigate(user ? roleHomePath(user.role) : "/signin");
   }
 
   return (
@@ -87,11 +74,10 @@ export function LoginPage() {
               ))}
             </div>
             <div id="pathway-explanation" className="pathway-explanation" aria-live="polite">
-              <motion.div key={active.title} initial={reducedMotion ? false : { y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: reducedMotion ? 0 : .24 }}>
+              <div className="pathway-readout" key={active.title}>
                 <strong>{active.title}</strong>
                 <p>{active.description}</p>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -105,15 +91,12 @@ export function LoginPage() {
             </div>
             <div className="connected-pebbles">
               <div className="connected-orbits" aria-hidden="true"><i /><i /><i /></div>
-              {planned.map((item, index) => (
-                <motion.article className={`connected-card tone-${item.color}`} key={item.title}
-                  initial={revealOnScroll ? { opacity: .68, y: 20, rotate: index % 2 === 0 ? -3 : 3 } : false}
-                  whileInView={revealOnScroll ? { opacity: 1, y: 0, rotate: 0 } : undefined} viewport={{ once: true, amount: .3 }}
-                  transition={{ type: "spring", stiffness: 210, damping: 20, delay: index * .07 }}>
+              {planned.map(item => (
+                <article className={`connected-card tone-${item.color}`} key={item.title}>
                   <span className="pebble-icon"><item.icon size={22} aria-hidden="true" /></span>
                   <h3>{item.title}</h3>
                   <p>{item.detail}</p>
-                </motion.article>
+                </article>
               ))}
             </div>
           </div>
@@ -123,12 +106,9 @@ export function LoginPage() {
           <div className="pebble-wrap">
             <div className="pebble-final-card">
               <div className="sendoff-orbit" aria-hidden="true"><i /><i /><i /></div>
-              <motion.div className="pebble-sendoff" aria-hidden="true"
-                initial={revealOnScroll ? { y: 14, opacity: 0 } : false}
-                whileInView={revealOnScroll ? { y: 0, opacity: 1 } : undefined} viewport={{ once: true, amount: .4 }}
-                transition={{ type: "spring", stiffness: 170, damping: 16 }}>
+              <div className="pebble-sendoff" aria-hidden="true">
                 <PebbleFace color="oat" /><PebbleFace color="peach" /><PebbleFace color="mint" />
-              </motion.div>
+              </div>
               <h2>Explore the staff workspace.</h2>
               <p>Review encounter predictions, inspect what drives them, and see how Lumera prioritizes weekly calls.</p>
               <button type="button" className="pebble-button pebble-primary" onClick={enterWorkspace}>Enter Lumera <ArrowRight size={17} /></button>

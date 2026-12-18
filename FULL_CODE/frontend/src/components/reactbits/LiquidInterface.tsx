@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 
 const interactive = ".btn, .nav-link, .segmented-btn, button.kpi-card, .journey-step, .theme-toggle, .role-card, .patient-preview-trigger";
-const surface = ".kpi-card, .panel, .glass-panel, .outreach, .nurse-focus, .role-card";
 
 export function LiquidInterface() {
   const layer = useRef<HTMLDivElement>(null);
@@ -15,15 +14,6 @@ export function LiquidInterface() {
 
     function inWorkspace(element: Element) {
       return Boolean(element.closest(".app-shell, .staff-login, .modal-center, .patient-preview"));
-    }
-
-    function handlePointer(event: PointerEvent) {
-      if (reduced.matches || !(event.target instanceof Element) || !inWorkspace(event.target)) return;
-      const card = event.target.closest<HTMLElement>(surface);
-      if (!card || card.classList.contains("anatomy-preview-only")) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--water-x", `${event.clientX - rect.left}px`);
-      card.style.setProperty("--water-y", `${event.clientY - rect.top}px`);
     }
 
     function handlePress(event: PointerEvent) {
@@ -50,10 +40,8 @@ export function LiquidInterface() {
       });
     }
 
-    document.addEventListener("pointermove", handlePointer, { passive: true });
     document.addEventListener("pointerdown", handlePress, { passive: true });
     return () => {
-      document.removeEventListener("pointermove", handlePointer);
       document.removeEventListener("pointerdown", handlePress);
       running.forEach((animation, control) => { animation.kill(); gsap.set(control, { clearProps: "scale" }); });
       ripples.forEach(ripple => { gsap.killTweensOf(ripple); ripple.remove(); });
@@ -62,10 +50,7 @@ export function LiquidInterface() {
 
   return (
     <>
-      <div className="liquid-atmosphere" aria-hidden="true">
-        <div className="liquid-aurora" />
-        <div className="liquid-currents"><i /><i /><i /></div>
-      </div>
+      <div className="liquid-atmosphere" aria-hidden="true" />
       {createPortal(<div className="liquid-gesture-layer" ref={layer} aria-hidden="true" />, document.body)}
     </>
   );

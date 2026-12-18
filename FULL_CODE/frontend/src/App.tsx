@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "./api/client";
@@ -7,20 +7,22 @@ import { AuthProvider, isPathAllowedForRole, roleHomePath, useAuth } from "./con
 import { ToastProvider } from "./context/ToastContext";
 import { AppShell } from "./components/AppShell";
 import { LoginPage } from "./pages/LoginPage";
-import { OverviewPage } from "./pages/OverviewPage";
-import { PatientsPage } from "./pages/PatientsPage";
-import { CallListPage } from "./pages/CallListPage";
-import { WorkflowPage } from "./pages/WorkflowPage";
-import { StaffPage } from "./pages/StaffPage";
-import { InsightsPage } from "./pages/InsightsPage";
-import { FairnessPage } from "./pages/FairnessPage";
-import { ModelLabPage } from "./pages/ModelLabPage";
-import { ConnectedCarePage } from "./pages/ConnectedCarePage";
-import { AuditPage, ConfigPage } from "./pages/ConfigAndAuditPages";
 import { SignInPage } from "./pages/SignInPage";
-import { RegistrationPage } from "./pages/RegistrationPage";
-import { RecoveryMonitoringPage } from "./pages/RecoveryMonitoringPage";
-import { AgentActivityPage } from "./pages/AgentActivityPage";
+
+const OverviewPage = lazy(() => import("./pages/OverviewPage").then(module => ({ default: module.OverviewPage })));
+const PatientsPage = lazy(() => import("./pages/PatientsPage").then(module => ({ default: module.PatientsPage })));
+const CallListPage = lazy(() => import("./pages/CallListPage").then(module => ({ default: module.CallListPage })));
+const WorkflowPage = lazy(() => import("./pages/WorkflowPage").then(module => ({ default: module.WorkflowPage })));
+const StaffPage = lazy(() => import("./pages/StaffPage").then(module => ({ default: module.StaffPage })));
+const InsightsPage = lazy(() => import("./pages/InsightsPage").then(module => ({ default: module.InsightsPage })));
+const FairnessPage = lazy(() => import("./pages/FairnessPage").then(module => ({ default: module.FairnessPage })));
+const ModelLabPage = lazy(() => import("./pages/ModelLabPage").then(module => ({ default: module.ModelLabPage })));
+const ConnectedCarePage = lazy(() => import("./pages/ConnectedCarePage").then(module => ({ default: module.ConnectedCarePage })));
+const AuditPage = lazy(() => import("./pages/ConfigAndAuditPages").then(module => ({ default: module.AuditPage })));
+const ConfigPage = lazy(() => import("./pages/ConfigAndAuditPages").then(module => ({ default: module.ConfigPage })));
+const RegistrationPage = lazy(() => import("./pages/RegistrationPage").then(module => ({ default: module.RegistrationPage })));
+const RecoveryMonitoringPage = lazy(() => import("./pages/RecoveryMonitoringPage").then(module => ({ default: module.RecoveryMonitoringPage })));
+const AgentActivityPage = lazy(() => import("./pages/AgentActivityPage").then(module => ({ default: module.AgentActivityPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,7 +58,7 @@ const AuthenticatedApp: React.FC = () => {
     }
     return (
       <AppShell title={title} description={description} selectedWeek={selectedWeek} onWeekChange={setSelectedWeek}>
-        {node}
+        <Suspense fallback={<p role="status">Loading workspace…</p>}>{node}</Suspense>
       </AppShell>
     );
   };

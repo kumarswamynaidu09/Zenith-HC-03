@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, Heart } from "lucide-react";
 import { PebbleFace, usePebbleBounce } from "./LandingPebble";
 import { gsap } from "gsap";
@@ -36,13 +36,6 @@ export function LandingPebbleHero({ onEnter, onSelect }: { onEnter: () => void; 
     return () => { transition.kill(); };
   }, [selected]);
 
-  function look(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || reducedMotion()) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--gaze-x", `${((event.clientX - bounds.left) / bounds.width - .5) * 8}px`);
-    event.currentTarget.style.setProperty("--gaze-y", `${((event.clientY - bounds.top) / bounds.height - .5) * 5}px`);
-  }
-
   return (
     <section className="pebble-hero" ref={hero} aria-labelledby="hero-title">
       <div className="pebble-hero-content">
@@ -60,11 +53,8 @@ export function LandingPebbleHero({ onEnter, onSelect }: { onEnter: () => void; 
             <div><dt>Weekly outreach slots</dt><dd>50</dd></div>
           </dl>
         </div>
-        <div className="pebble-garden pebble-enter" onPointerMove={look} onPointerLeave={event => {
-          event.currentTarget.style.removeProperty("--gaze-x");
-          event.currentTarget.style.removeProperty("--gaze-y");
-        }}>
-          <span className="pebble-orbit" aria-hidden="true" />
+        <div className="pebble-garden pebble-enter">
+          <div className="garden-landscape" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="pebble-scene" role="group" aria-label="Explore Lumera capabilities">
             <span className="pebble-doodle doodle-star" aria-hidden="true">✦</span>
             <span className="pebble-doodle doodle-plus" aria-hidden="true">✦</span>

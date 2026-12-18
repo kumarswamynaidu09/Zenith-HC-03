@@ -21,35 +21,6 @@
   background: radial-gradient(ellipse 77% 62% at 92% -15%,color-mix(in srgb,var(--hero-oat) 35%,transparent), transparent 75%),
     radial-gradient(ellipse 80% 60% at 28% 98%,color-mix(in srgb,var(--hero-sage) 38%,transparent), transparent 72%), var(--canvas);
 }
-.liquid-aurora {
-  position:absolute; inset:-25%; opacity:.45;
-  background: radial-gradient(ellipse at 72% 28%, color-mix(in srgb,var(--hero-peach) 30%,transparent), transparent 38%),
-    radial-gradient(ellipse at 34% 65%, color-mix(in srgb,var(--hero-sky) 32%,transparent), transparent 38%);
-}
-.liquid-currents { position:absolute; width:100%; height:100%; inset:0; overflow:hidden; opacity:.34; }
-.liquid-currents i {
-  display:block; position:absolute; width:155%; height:58%;
-  left:-23%; bottom:-20%; border:1px solid #a48c6329;
-  border-top-color:#a48c6340; border-radius:48% 55% 44% 57% / 36% 56% 44% 59%;
-  background:linear-gradient(170deg,#efd79b22,#ecc4ac28 40%,#b7d6c01c);
-  box-shadow:0 -15px 42px #b69a741a,inset 0 12px 32px #fffdf715;
-  transform:rotate(-6deg);
-}
-.liquid-currents i:nth-child(2) { left:-35%; bottom:-23%; height:61%; transform:rotate(8deg); opacity:.65; }
-.liquid-currents i:nth-child(3) { left:0; bottom:-33%; height:68%; transform:rotate(-10deg); opacity:.45; }
-[data-theme=light] .liquid-currents { opacity:.6; }
-@keyframes current-drift {
-  0%,100% { transform:translate3d(-2%,1%,0) rotate(-6deg); border-radius:48% 55% 44% 57% / 36% 56% 44% 59%; }
-  50% { transform:translate3d(3%,-3%,0) rotate(-2deg); border-radius:63% 43% 58% 47% / 57% 40% 60% 38%; }
-}
-@keyframes aurora-drift { from { transform:translate3d(-3%,0,0) rotate(-4deg); } to { transform:translate3d(4%,3%,0) rotate(4deg); } }
-@media(prefers-reduced-motion:no-preference) {
-  .liquid-currents i { animation:current-drift 16s ease-in-out infinite; }
-  .liquid-currents i:nth-child(2) { animation-delay:-5s; animation-duration:19s; }
-  .liquid-currents i:nth-child(3) { animation-delay:-10s; animation-duration:23s; }
-  .liquid-aurora { animation:aurora-drift 15s ease-in-out infinite alternate; }
-}
-
 .app-shell .sidebar {
   background: linear-gradient(153deg,color-mix(in srgb,var(--plate) 94%,var(--hero-oat)),var(--plate) 45%);
   border-right:1px solid var(--liquid-edge);
@@ -69,7 +40,7 @@
   box-shadow:var(--liquid-shadow);
 }
 .app-shell :is(.panel,.glass-panel,.kpi-card,.nurse-focus),.staff-login .role-card {
-  background-image:radial-gradient(ellipse 185px 120px at var(--water-x,-300px) var(--water-y,-300px), var(--liquid-accent),transparent 85%),var(--liquid-card);
+  background-image:var(--liquid-card);
   transition:box-shadow .23s,border-color .23s,background-color .23s;
 }
 .app-shell .kpi-card { --tile-pebble: var(--hero-oat); position:relative; isolation:isolate; overflow:hidden; }
@@ -121,7 +92,7 @@ body:has(.app-shell) .modal-center, .patient-preview {
   border:1px solid color-mix(in srgb,var(--mint) 26%,var(--line));
   box-shadow:0 26px 90px #04161f60,inset 0 1px 1px #ffffff24;
 }
-body:has(.app-shell) .modal-center-backdrop { backdrop-filter:blur(8px) saturate(1.1); }
+body:has(.app-shell) .modal-center-backdrop { backdrop-filter:none; }
 .staff-login .glass-panel { border-radius:30px 24px 30px 24px; box-shadow:var(--liquid-shadow); border-color:var(--liquid-edge); }
 .liquid-gesture-layer { position:fixed; inset:0; overflow:hidden; z-index:150; pointer-events:none; }
 .liquid-touch-ripple {
@@ -132,7 +103,6 @@ body:has(.app-shell) .modal-center-backdrop { backdrop-filter:blur(8px) saturate
 [data-theme=light] .liquid-touch-ripple { border-color:#676f4c; box-shadow:0 0 9px #676f4c50; }
 @media(max-width:760px) {
   .app-shell :is(.panel,.kpi-card,.table-wrap,.nurse-focus) { border-radius:19px 15px 20px 16px; }
-  .liquid-currents { opacity:.24; }
 }
 @media(prefers-reduced-motion:reduce) { .liquid-gesture-layer { display:none; } }
 
@@ -158,7 +128,6 @@ body:has(.app-shell) .modal-center-backdrop { backdrop-filter:blur(8px) saturate
   50% { transform:translateX(3%) rotate(1deg); border-radius:58% 37% 0 0 / 36% 80% 0 0; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .app-shell .nav-highlight::before { animation:jelly-pool 4.5s ease-in-out infinite; }
   .app-shell .kpi-card:is(:hover,:focus-within)::after { animation:jelly-pool 2.8s ease-in-out infinite; }
 }
 
