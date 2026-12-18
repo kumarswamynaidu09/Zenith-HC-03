@@ -393,7 +393,8 @@ table.clinical tbody tr:hover, table.clinical tr.selected-row { background: var(
   font: 500 12px/1.5 var(--font-mono);
   transition: color .2s, background .2s;
 }
-.nav-highlight { position: absolute; inset: 0; background: var(--glass); border: 1px solid var(--sharp-line); border-radius: inherit; box-shadow: 0 0 20px #ffffff16; }
+.nav-link { isolation: isolate; }
+.nav-highlight { position: absolute; z-index: -1; pointer-events: none; inset: 0; background: var(--glass); border: 1px solid var(--sharp-line); border-radius: inherit; box-shadow: 0 0 20px #ffffff16; }
 .nav-link.active { color: var(--ink); font-weight: 700; }
 .nav-link:hover, .theme-toggle:hover, .sidebar-collapse-btn:hover { background: var(--accent-soft); color: var(--mint); }
 .nav-link:focus-visible { outline-offset: -2px; }
@@ -417,10 +418,13 @@ table.clinical tbody tr:hover, table.clinical tr.selected-row { background: var(
 }
 @media (min-width: 761px) {
   .sidebar-nav { flex-wrap: wrap; justify-content: center; }
-  .nav-link { font-size: 11px; padding: 7px; gap: 4px; }
+  .nav-link { font-size: 11px; padding: 7px 4px; gap: 4px; }
 }
-@media (min-width: 761px) and (max-width: 1140px) {
-  .sidebar { position: relative; }
+@media (min-width: 761px) and (max-width: 1400px) {
+  .sidebar:not(.collapsed) .sidebar-nav:has(> :nth-child(9)) .nav-link {
+    flex: 1 0 18%; justify-content: center; white-space: normal; text-align: center;
+  }
+  .sidebar-nav svg { flex-shrink: 0; }
 }
 @media (max-width: 1100px) {
   .page-header, .page-body { padding-inline: 22px; }
