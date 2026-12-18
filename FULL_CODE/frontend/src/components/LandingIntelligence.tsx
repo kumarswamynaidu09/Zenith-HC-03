@@ -31,8 +31,12 @@ export function LandingIntelligence({ selected, onSelect }: { selected: number; 
 
   useLayoutEffect(() => {
     if (!visual.current || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const effect = gsap.fromTo(visual.current, { opacity: .25, y: 8 }, { opacity: 1, y: 0, duration: .28, ease: "power2.out" });
-    return () => { effect.kill(); };
+    const animation = gsap.context(() => {
+      gsap.from(".feature-chart-heading, .feature-module h3, .feature-module p", {
+        opacity: .5, y: 9, duration: .36, stagger: .05, ease: "power3.out", clearProps: "transform,opacity",
+      });
+    }, visual);
+    return () => animation.revert();
   }, [selected]);
 
   return (

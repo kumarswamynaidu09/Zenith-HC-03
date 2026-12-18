@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -76,7 +76,9 @@ export function LoginPage() {
           <div className="pebble-wrap">
             <span className="landing-section-label">Care pathway</span>
             <h2>From discharge to follow-up.</h2>
-            <div className="pathway-buttons" role="group" aria-label="Explore the care pathway">
+            <div className="pathway-buttons" role="group" aria-label="Explore the care pathway"
+              style={{ "--pathway-progress": step / (pathway.length - 1) } as CSSProperties}>
+              <span className="pathway-rail" aria-hidden="true"><i /><b className={'tone-' + active.color} /></span>
               {pathway.map((item, index) => (
                 <button type="button" key={item.title} aria-pressed={step === index} aria-controls="pathway-explanation"
                   className={`pathway-button tone-${item.color}`} onClick={event => { setStep(index); bounce(event.currentTarget); }}>
@@ -94,7 +96,7 @@ export function LoginPage() {
           </div>
         </section>
 
-        <section id="connected-care" className="pebble-section pebble-connected">
+        <section id="connected-care" className="pebble-section pebble-connected" data-journey="sky">
           <div className="pebble-wrap connected-layout">
             <div>
               <div className="connected-guide"><PebbleFace color="sky" /><span className="landing-section-label">Planned integration</span></div>
@@ -102,11 +104,12 @@ export function LoginPage() {
               <p>Today, Lumera estimates risk from hospital discharge records. Future integrations could give care teams a separate view of optional wearable and mobile health signals.</p>
             </div>
             <div className="connected-pebbles">
+              <div className="connected-orbits" aria-hidden="true"><i /><i /><i /></div>
               {planned.map((item, index) => (
                 <motion.article className={`connected-card tone-${item.color}`} key={item.title}
-                  initial={revealOnScroll ? { opacity: 0, y: 12 } : false}
-                  whileInView={revealOnScroll ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: .3 }}
-                  transition={{ duration: reducedMotion ? 0 : .32, delay: reducedMotion ? 0 : index * .055 }}>
+                  initial={revealOnScroll ? { opacity: .68, y: 20, rotate: index % 2 === 0 ? -3 : 3 } : false}
+                  whileInView={revealOnScroll ? { opacity: 1, y: 0, rotate: 0 } : undefined} viewport={{ once: true, amount: .3 }}
+                  transition={{ type: "spring", stiffness: 210, damping: 20, delay: index * .07 }}>
                   <span className="pebble-icon"><item.icon size={22} aria-hidden="true" /></span>
                   <h3>{item.title}</h3>
                   <p>{item.detail}</p>
@@ -116,9 +119,10 @@ export function LoginPage() {
           </div>
         </section>
 
-        <section className="pebble-section pebble-final">
+        <section className="pebble-section pebble-final" data-journey="peach">
           <div className="pebble-wrap">
             <div className="pebble-final-card">
+              <div className="sendoff-orbit" aria-hidden="true"><i /><i /><i /></div>
               <motion.div className="pebble-sendoff" aria-hidden="true"
                 initial={revealOnScroll ? { y: 14, opacity: 0 } : false}
                 whileInView={revealOnScroll ? { y: 0, opacity: 1 } : undefined} viewport={{ once: true, amount: .4 }}

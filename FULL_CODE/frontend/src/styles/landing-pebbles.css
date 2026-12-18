@@ -219,7 +219,6 @@
 .feature-peach .feature-chart { background:#fff5ee; border-color:#f0d9ce; box-shadow:0 5px 0 #f5e3db; }
 .feature-sky .feature-chart { background:#f1f6ff; border-color:#dce5f6; box-shadow:0 5px 0 #e4ecf8; }
 .pathway-buttons { position:relative; gap:14px; }
-.pathway-buttons::before { content:""; position:absolute; inset:30px 10% auto; border-top:2px dashed #beb4a077; pointer-events:none; }
 .pathway-button { position:relative; justify-content:center; flex-direction:column; border:0; background:none; font-size:14px; padding:8px; }
 .pathway-button .pebble-character { width:65px; }
 .pathway-button .pebble-face { gap:9px; }
@@ -238,7 +237,7 @@
 .pebble-sendoff .pebble-smile { width:6px; height:4px; border-width:1px; }
 .pebble-sendoff .pebble-face::before,.pebble-sendoff .pebble-face::after { width:4px; height:3px; }
 @media(max-width:760px) {
-  .landing-journey-trail,.pathway-buttons::before { display:none; }
+  .landing-journey-trail { display:none; }
   .feature-controls { padding:0; margin-bottom:10px; }
   .feature-controls button { padding:5px 9px 7px 5px; }
   .feature-controls .pebble-character { width:21px; }
@@ -265,12 +264,12 @@
 
 /* Editorial paper, restrained color and physical feedback. */
 .landing-pebbles {
-  --canvas:#f8f6ef; --surface:#fffdf7; --raised:#f0e9d9; --ink:#222923;
-  --secondary:#444d43; --muted:#62685a; --line:#ddd7ca; --sharp-line:#d1c9b9;
-  --mint:#36564b; --on-mint:#fffdf7; --accent-soft:#e6ecdf;
+  --canvas:var(--hero-cream); --surface:var(--hero-paper); --raised:#f0e9d9; --ink:var(--hero-ink);
+  --secondary:#444d43; --muted:var(--hero-muted); --line:var(--hero-line); --sharp-line:#d1c9b9;
+  --mint:var(--hero-accent); --on-mint:#fffdf7; --accent-soft:#e6ecdf;
   --chart-teal:#48746a; --chart-blue:#456986; --chart-violet:#99653f; --chart-red:#a34839;
   --chart-grid:#e2dbcb; --chart-axis:#596255;
-  --oat:#f1d78d; --peach:#f6c6b1; --mint-pebble:#c2dacb; --sky:#cddce5;
+  --oat:var(--hero-oat); --peach:var(--hero-peach); --mint-pebble:var(--hero-sage); --sky:var(--hero-sky);
 }
 .pebble-nav { background:#f8f6efed; }
 .pebble-brand svg { background:#e5eadd; }
@@ -278,7 +277,7 @@
 .pebble-hero h1 { line-height:.92; letter-spacing:-.085em; font-size:clamp(52px,6.9vw,100px); }
 .pebble-eyebrow { color:#495d4c; }
 .pebble-eyebrow svg { fill:#dce5d7; }
-.pebble-primary { color:#fffdf7; background:#29382e; border-color:#29382e; box-shadow:0 4px 0 #1b251d; }
+.pebble-primary { color:#fffdf7; background:var(--hero-charcoal); border-color:var(--hero-charcoal); box-shadow:0 4px 0 #1b251d; }
 .pebble-primary:hover { background:#3f5746; }
 .pebble-secondary { background:#fffcf4; box-shadow:0 3px 0 #e8e0d1; }
 .pebble-secondary:hover { background:#f6eedc; }
@@ -333,3 +332,62 @@ html[data-lumera-transition="workspace"]::view-transition-new(root) { animation:
 @keyframes lumera-enter { from { opacity:0; clip-path:inset(4% 0 0 round 18px 18px 0 0); transform:translateY(12px); } }
 @media(max-width:760px) { .pebble-hero h1 { font-size:clamp(48px,12vw,77px); } }
 @media(prefers-reduced-motion:reduce) { .landing-motion-layer { display:none; } }
+
+/* The same pebble trail connects the interactive chapters below the fold. */
+.pathway-buttons { padding-bottom: 18px; }
+.pebble-pathway { padding-bottom: clamp(52px,7vw,100px); }
+.pathway-rail {
+  position: absolute; inset: auto 12.5% 4px; height: 2px;
+  background-image: radial-gradient(circle,#9b8b71 1px,transparent 1.5px);
+  background-size: 8px 2px; pointer-events: none;
+}
+.pathway-rail i {
+  position: absolute; inset: 0; background: var(--hero-accent); opacity: .53;
+  transform: scaleX(var(--pathway-progress)); transform-origin: left;
+}
+.pathway-rail b {
+  position: absolute; width: 10px; aspect-ratio: 1; left: calc(var(--pathway-progress) * 100%); top: 0;
+  translate: -50% -50%; border-radius: 49% 51% 58% 42%;
+  background: var(--tone, var(--hero-oat)); border: 1px solid #897753;
+}
+.pathway-rail .tone-oat { --tone: var(--hero-oat); }
+.pathway-rail .tone-peach { --tone: var(--hero-peach); }
+.pathway-rail .tone-mint { --tone: var(--hero-sage); }
+.pathway-rail .tone-sky { --tone: var(--hero-sky); }
+.pathway-button { z-index: 1; }
+.connected-pebbles { position: relative; isolation: isolate; }
+.connected-orbits, .sendoff-orbit {
+  position: absolute; z-index: -1; pointer-events: none;
+}
+.connected-orbits { inset: -8% -5% -7%; }
+.connected-orbits i, .sendoff-orbit i {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid #8b9c866b; rotate: -13deg;
+}
+.connected-orbits i:nth-child(2) { inset: 12% -2%; rotate: 19deg; border-color: #b395626b; }
+.connected-orbits i:last-child { inset: 22% 3%; rotate: -25deg; border-color: #8aa5b378; }
+.connected-orbits i::after, .sendoff-orbit i::after {
+  content: ""; position: absolute; width: 12px; aspect-ratio: 1; border-radius: 46% 54% 59% 41%;
+  background: var(--hero-peach); border: 1px solid #aa84616b; top: 21%; left: 10%;
+}
+.connected-orbits i:nth-child(2)::after { background: var(--hero-oat); top: auto; bottom: 1%; left: 75%; }
+.connected-orbits i:last-child::after { background: var(--hero-sky); top: 2%; left: 66%; width: 8px; }
+.pebble-final-card { isolation: isolate; }
+.sendoff-orbit { width: min(51%,500px); height: 96%; inset: 2% 0 0 auto; }
+.sendoff-orbit i { background: color-mix(in srgb,var(--hero-oat) 18%,transparent); border-color: #a789564d; }
+.sendoff-orbit i:nth-child(2) { inset: 18% 7%; rotate: 17deg; background: color-mix(in srgb,var(--hero-sage) 26%,transparent); }
+.sendoff-orbit i:last-child { inset: 28% 10%; rotate: -26deg; background: color-mix(in srgb,var(--hero-peach) 28%,transparent); }
+.sendoff-orbit i:nth-child(2)::after { background: var(--hero-sky); left: auto; right: -2px; top: 52%; }
+.sendoff-orbit i:last-child::after { background: var(--hero-oat); left: 57%; top: auto; bottom: -7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pathway-rail b { transition: left .56s cubic-bezier(.23,1.25,.38,1),background .25s; }
+  .pathway-rail i { transition: transform .56s cubic-bezier(.23,1,.38,1); }
+  .connected-orbits i::after,.sendoff-orbit i::after { animation: pebble-idle 3.8s ease-in-out infinite; }
+  .connected-orbits i:nth-child(2)::after,.sendoff-orbit i:nth-child(2)::after { animation-delay: -1.2s; }
+}
+@media (max-width:760px) {
+  .pathway-rail { display: none; }
+  .pathway-buttons { padding-bottom: 0; }
+  .connected-orbits { inset: -4% -2%; }
+  .sendoff-orbit { width: 64%; height: 43%; opacity: .6; }
+}

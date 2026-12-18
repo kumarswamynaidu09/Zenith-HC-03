@@ -8,6 +8,7 @@ export function LandingJourneyTrail() {
     const element = trail.current;
     const main = element?.closest("main");
     if (!element || !main) return;
+    const chapters = Array.from(main.querySelectorAll<HTMLElement>("[data-journey]")).reverse();
     let frame = 0;
     function update() {
       if (!element || !main) return;
@@ -15,7 +16,8 @@ export function LandingJourneyTrail() {
       const travel = Math.max(1, bounds.height - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -bounds.top / travel));
       element.style.setProperty("--journey-progress", progress.toFixed(4));
-      element.dataset.chapter = progress < .3 ? "oat" : progress < .62 ? "peach" : progress < .84 ? "mint" : "sky";
+      const current = chapters.find(chapter => chapter.getBoundingClientRect().top <= window.innerHeight * .42);
+      element.dataset.chapter = current?.dataset.journey ?? "oat";
     }
     function schedule() {
       cancelAnimationFrame(frame);

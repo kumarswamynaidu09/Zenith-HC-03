@@ -50,15 +50,25 @@ export function LandingMotion() {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           observer?.unobserve(entry.target);
+          if (reduced.matches) continue;
           const title = entry.target.querySelector("h2");
-          if (title && !reduced.matches) reveals.add(() => {
-            gsap.fromTo(title, { y: 11, clipPath: "inset(0 0 20% 0)" }, {
-              y: 0, clipPath: "inset(0 0 0% 0)", duration: .46, ease: "power3.out",
-              clearProps: "clipPath,transform",
-            });
+          const details = entry.target.querySelectorAll(
+            ".feature-controls .pebble-character, .pathway-button .pebble-character, .connected-guide .pebble-character",
+          );
+          const trails = entry.target.querySelectorAll(".connected-orbits i, .sendoff-orbit i");
+          reveals.add(() => {
+            const reveal = gsap.timeline({ defaults: { ease: "power3.out" } });
+            if (title) reveal.from(title, { y: 14, opacity: .65, duration: .45, clearProps: "transform,opacity" });
+            reveal.from(details, {
+              y: 13, rotation: -12, scale: .8, stagger: .07, duration: .62,
+              ease: "back.out(1.6)", clearProps: "transform",
+            }, 0);
+            reveal.from(trails, {
+              opacity: 0, scale: .72, stagger: .1, duration: .78, clearProps: "transform,opacity",
+            }, 0);
           });
         }
-      }, { threshold: .22 });
+      }, { threshold: .08 });
     chapters.forEach(chapter => observer?.observe(chapter));
 
     root.addEventListener("pointermove", move, { passive: true });
