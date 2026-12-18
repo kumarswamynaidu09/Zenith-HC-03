@@ -1,0 +1,198 @@
+/* Only the water surface moves. The reading itself never interpolates. */
+.liquid-gauge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--diameter);
+  height: var(--diameter);
+  border-radius: 50%;
+  overflow: hidden;
+  vertical-align: middle;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--liquid) 5%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--liquid) 52%, transparent);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 -6px 14px color-mix(in srgb, var(--liquid) 16%, transparent);
+}
+.liquid-gauge svg {
+  width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; overflow: hidden;
+  position: absolute; inset: 3px; fill: var(--liquid);
+}
+.liquid-gauge strong {
+  z-index: 1; font: 700 calc(var(--diameter) * .218)/1 var(--font-display);
+  color: var(--ink); letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px var(--surface);
+}
+.liquid-back { fill-opacity: .15; transform: translateX(-30%); }
+.liquid-front { fill-opacity: .26; stroke: var(--liquid); stroke-width: 1.5; }
+.liquid-back, .liquid-front { transform-box: view-box; }
+.liquid-gauge::before {
+  content: ""; position: absolute; top: 10%; left: 15%; width: 55%; height: 28%;
+  background: linear-gradient(165deg,#ffffff29,transparent 58%); border-radius: 50%; transform: rotate(-18deg);
+}
+@keyframes lumera-swell { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.is-flowing, tr:hover .liquid-gauge, tr:focus-within .liquid-gauge) .liquid-front { animation: lumera-swell 3.6s linear infinite; }
+  :is(.is-flowing, tr:hover .liquid-gauge, tr:focus-within .liquid-gauge) .liquid-back { animation: lumera-swell 5.8s linear -1.3s infinite reverse; }
+}
+.liquid-reading { display: inline-flex; gap: 9px; align-items: center; font-weight: 650; white-space: nowrap; }
+.queue-risk { display: inline-grid; gap: 5px; text-align: center; justify-items: center; width: max-content; font: 600 11px var(--font-sans); }
+.app-shell .priority-tiers { grid-template-columns: repeat(3,minmax(0,1fr)) minmax(270px,1.25fr); gap: 12px; }
+.app-shell .priority-tiers .kpi-card { border-top: 1px solid var(--line); padding: 18px; position: relative; isolation: isolate; }
+.priority-tiers .kpi-card:first-child { --tier: var(--danger); }
+.priority-tiers .kpi-card:nth-child(2) { --tier: var(--warn); }
+.priority-tiers .kpi-card:nth-child(3) { --tier: var(--mint); }
+.priority-tiers button.kpi-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 85% 120% at 98% -15%, color-mix(in srgb,var(--tier) 17%,transparent),transparent);
+}
+.priority-tiers button .kpi-value { color: var(--tier); }
+.tier-symbol {
+  display: grid; position: absolute; top: 15px; right: 14px; place-items: center;
+  width: 34px; height: 34px; color: var(--tier); background: color-mix(in srgb,var(--tier) 11%,var(--surface)); border-radius: 50%;
+}
+.priority-tiers button .kpi-label { padding-right: 32px; }
+.priority-tiers .risk-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.priority-tiers .risk-summary .kpi-label { font-size: 15px; }
+.priority-tiers .risk-summary .kpi-sub { margin-block: 7px; }
+.app-shell .clinical td:has(.queue-risk) { padding-block: 9px; }
+.app-shell .clinical tr:has(.queue-risk) { transition: background .22s,box-shadow .22s; }
+.app-shell .clinical tr:has(.queue-risk):is(:hover,:focus-within) { box-shadow: inset 3px 0 var(--mint); }
+@media(max-width:1300px) {
+  .app-shell .priority-tiers.grid-kpi:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:620px) {
+  .app-shell .priority-tiers .kpi-card { padding: 13px; }
+  .app-shell .priority-tiers .risk-summary { flex-direction: column-reverse; align-items: start; justify-content: center; gap: 4px; }
+  .priority-tiers .risk-summary .liquid-gauge { width: 62px; height: 62px; }
+  .priority-tiers .risk-summary strong { font-size: 13px; }
+  .priority-tiers .risk-summary .kpi-label { font-size: 13px; }
+  .tier-symbol { width: 26px; height: 26px; right: 9px; top: 12px; }
+  .tier-symbol svg { width: 15px; }
+}
+
+/* Data visualization and restrained interaction feedback. */
+.modal-center > :first-child > div:has(.review-gauge) { flex: 1; min-width: 0; }
+.review-gauge { float: left; margin-right: 12px; }
+.anatomy-focus__risk .liquid-gauge { float: none; }
+.anatomy-focus__risk > div:first-child { position: relative; padding-left: 54px; min-height: 46px; justify-content: center; }
+.anatomy-focus__risk > div:first-child > .liquid-gauge { position: absolute; left: 0; top: 0; }
+.nurse-focus {
+  display: flex; align-items: center; gap: 16px; padding: 22px 24px;
+  background: radial-gradient(ellipse at 80% 0%,var(--accent-soft),transparent 75%),var(--surface);
+  border: 1px solid var(--line); border-radius: 18px;
+}
+.nurse-focus-icon { color: var(--mint); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--selected); flex-shrink: 0; }
+.nurse-focus h2 { font: 650 22px/1.22 var(--font-display); margin: 0 0 4px; }
+.nurse-focus p { margin: 0; font-size: 13px; color: var(--muted); }
+.nurse-focus > button { margin-left: auto; flex-shrink: 0; }
+.overview-risk { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+@keyframes reveal-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rise-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes scan-document { from { transform: translateY(-100%); opacity: 0; } 15% { opacity: .7; } 85% { opacity: .7; } to { transform: translateY(100%); opacity: 0; } }
+.pdf-target { isolation: isolate; overflow: hidden; }
+.pdf-target.is-processing::after { content: ""; position: absolute; pointer-events: none; inset: 0; border-bottom: 2px solid var(--mint); background: linear-gradient(transparent 65%,var(--accent-soft)); z-index: -1; }
+.app-shell .journey-step, .app-shell .model-steps > div { transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.app-shell :is(.journey-step,.model-steps > div):hover { transform: translateY(-3px); box-shadow: var(--shadow-elevated); }
+.app-shell :is(.btn,.nav-link,.pdf-target):active { transform: scale(.985); }
+@media(prefers-reduced-motion:no-preference) {
+  .app-shell .comparison-bar span { animation: reveal-bar .65s cubic-bezier(.16,1,.3,1); transform-origin: left; }
+  .app-shell .weekly-volume svg rect { animation: rise-bar .7s cubic-bezier(.16,1,.3,1); transform-box: fill-box; transform-origin: bottom; }
+  .app-shell .pdf-target.is-processing::after { animation: scan-document 1.8s ease-in-out infinite; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-shell :is(.journey-step,.model-steps > div,.btn,.nav-link,.pdf-target):is(:hover,:active) { transform: none; }
+}
+@media(max-width:620px) {
+  .nurse-focus { padding: 16px; gap: 10px; display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: start; }
+  .nurse-focus > div:nth-child(2) { min-width: 0; }
+  .nurse-focus-icon { width: 40px; height: 40px; }
+  .nurse-focus > button { grid-column: 2; justify-self: start; margin-left: 0; }
+}
+
+.patient-preview-trigger {
+  display: inline-flex; vertical-align: middle; align-items: center; justify-content: center;
+  background: transparent; border: 0; color: var(--mint); cursor: pointer; padding: 4px; margin-left: 4px; border-radius: 6px;
+}
+.patient-preview-trigger:hover,.patient-preview-trigger:focus-visible { background: var(--selected); color: var(--mint); }
+.patient-preview {
+  width: min(370px,calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  position: fixed; z-index: 95; pointer-events: none; overflow: hidden; border: 1px solid var(--line);
+  padding: 16px; background: var(--surface); color: var(--ink); border-radius: 20px;
+  box-shadow: 0 16px 56px #080f2240, 0 0 0 3px color-mix(in srgb,var(--mint) 12%,transparent);
+}
+.patient-preview.is-pinned { pointer-events: auto; }
+.preview-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.preview-heading small,.preview-diagnosis small { display:block; color:var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing:.075em; font-weight:650; }
+.preview-heading h3 { margin:3px 0 5px; font:700 21px/1.15 var(--font-display); overflow-wrap:anywhere; }
+.preview-heading button { border:1px solid var(--line); color:var(--ink); background:var(--surface); padding:5px; border-radius:8px; cursor:pointer; }
+.preview-demographics { font-size:12px; color:var(--secondary); }
+.preview-diagnosis { margin:10px 0; padding:9px 11px; background:var(--raised); border-radius:10px; }
+.preview-diagnosis strong { display:block; font-size:13px; }
+.preview-diagnosis > span { color:var(--muted); font: 11px var(--font-mono); }
+.patient-preview .anatomy-preview-only.panel { display:block; padding:0; border:0; background:transparent; box-shadow:none; }
+.anatomy-preview-only .anatomy-focus__view-switch,.anatomy-preview-only .anatomy-map__footer,.anatomy-preview-only .anatomy-focus__details,.anatomy-preview-only .anatomy-map__heading { display:none; }
+.patient-preview .anatomy-map { padding:4px; border-radius:12px; background:#fff; overflow:hidden; }
+.patient-preview .anatomy-map svg { display:block; width:100%; height: min(240px,35vh); }
+.preview-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; font-size:11px; color:var(--muted); }
+.preview-footer strong { color:var(--ink); white-space:nowrap; }
+.preview-loading { min-height: 140px; display:grid; place-items:center; font-size:13px; color:var(--muted); }
+.liquid-gauge { touch-action: pan-y; }
+@media(max-width:650px) {
+  .patient-preview.is-pinned { left:12px !important; bottom:12px; top:auto !important; width:calc(100vw - 24px); }
+}
+
+.patient-preview .anatomy-map { position: relative; }
+@media(prefers-reduced-motion:no-preference) {
+  .patient-preview .anatomy-map::after {
+    content: ""; position: absolute; pointer-events: none; left: 8%; right: 8%; top: 8%; height: 2px;
+    background: linear-gradient(90deg,transparent,#29998299,transparent);
+    box-shadow: 0 0 14px #29998255;
+    animation: anatomy-reveal 1.15s ease-out both;
+  }
+  @keyframes anatomy-reveal { 0% { top:8%;opacity:0 } 18% { opacity: .75 } 90% { top:92%;opacity:.65 } 100% { top:92%;opacity:0 } }
+}
+
+/* Compact 3D clinical preview, with a luminous instrument-style viewing chamber. */
+.patient-preview { width:min(430px,calc(100vw - 24px)); }
+.preview-3d-chamber {
+  position:relative; overflow:hidden; isolation:isolate;
+  padding:7px; border-radius:20px;
+  background:linear-gradient(150deg,#e2eadb,#fffdf7 55%,#e8daba);
+  box-shadow:inset 0 1px 0 #fff, inset 0 0 18px #28989820, 0 6px 18px #193c3c16;
+  border:1px solid #cac8b8;
+}
+.preview-3d-topline {
+  display:flex; align-items:center; gap:7px; padding:5px 7px 9px;
+  color:#36564b; font-size:11px; font-weight:700; letter-spacing:.015em;
+}
+.preview-live-dot { width:7px; height:7px; border-radius:50%; background:#0e9a82; box-shadow:0 0 0 4px #0e9a8226; flex:none; }
+.patient-preview .anatomy-atlas--preview { position:relative; border-radius:14px; border-color:#d9ddce; background:#f8f6ef; }
+.patient-preview .anatomy-atlas--preview iframe { height:min(310px,42vh); background:#fffdf7; }
+.patient-preview .anatomy-atlas--preview .anatomy-atlas__status { min-height:min(310px,42vh); color:#36564b; padding:14px; text-align:center; }
+.patient-preview .anatomy-atlas--preview .anatomy-atlas__caption {
+  background:#fffdf7; color:#405349; border-color:#ddd7ca;
+  font-size:9px; padding:5px 7px; gap:4px;
+}
+.preview-3d-glass {
+  position:absolute; inset:35px 7px 22px; pointer-events:none; border-radius:14px;
+  z-index:1; box-shadow:inset 0 0 30px #2ca29a14,inset 0 1px 0 #fff;
+  background:linear-gradient(155deg,#ffffff31 0%,transparent 25%,transparent 80%,#6ddbd117);
+}
+.preview-scan {
+  position:absolute; pointer-events:none; left:9px; right:9px; height:2px; top:36px; z-index:2;
+  background:linear-gradient(90deg,transparent,#0a9b8477,transparent);
+  box-shadow:0 0 12px #0a9b8455; opacity:0;
+}
+.preview-risk-reading { display:flex; gap:6px; align-items:center; }
+.preview-footer > span:first-child { font-size:10px; }
+@media(prefers-reduced-motion:no-preference) {
+  .preview-scan { animation:preview-atlas-scan 3.4s ease-in-out 1.2s infinite; }
+  .preview-live-dot { animation:preview-pulse 2.6s ease-in-out infinite; }
+  @keyframes preview-atlas-scan { 0%{top:12%;opacity:0} 16%{opacity:.65} 80%{opacity:.7} 100%{top:87%;opacity:0} }
+  @keyframes preview-pulse { 0%,100%{box-shadow:0 0 0 3px #0e9a8226} 50%{box-shadow:0 0 0 6px #0e9a820d} }
+}
+@media(max-width:650px) {
+  .patient-preview .anatomy-atlas--preview iframe { height:min(285px,36vh); }
+  .patient-preview .anatomy-atlas--preview .anatomy-atlas__status { min-height:min(285px,36vh); }
+}

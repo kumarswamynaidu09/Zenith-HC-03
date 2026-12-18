@@ -1,0 +1,35 @@
+.workspace-help {
+  position: fixed; z-index: 45; bottom: max(18px, env(safe-area-inset-bottom)); right: 18px;
+  display: grid; justify-items: end; gap: 10px; font-size: 13px;
+}
+.app-shell .workspace-help-toggle.btn {
+  background: var(--hero-oat); border-color: #a98e50; color: var(--hero-ink);
+  box-shadow: 0 3px 0 #a98e50, 0 7px 16px #24180724;
+}
+.workspace-help-panel {
+  width: min(385px, calc(100vw - 36px)); max-height: min(590px, calc(100dvh - 94px));
+  display: grid; grid-template-rows: auto minmax(100px, 1fr) auto;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
+  overflow: hidden; box-shadow: var(--shadow-elevated);
+}
+.workspace-help-panel header {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  border-bottom: 1px solid var(--line); padding: 14px;
+}
+.workspace-help-icon { display: grid; place-items: center; border-radius: 13px; width: 38px; height: 38px; color: var(--hero-ink); background: var(--hero-peach); }
+.workspace-help-panel h2 { margin: 0; font: 700 20px/1.2 var(--font-display); }
+.workspace-help-panel p { margin: 4px 0; line-height: 1.55; }
+.workspace-help-panel header p { font-size: 11px; color: var(--secondary); }
+.workspace-help-panel header button { padding: 7px; }
+.workspace-help-transcript { overflow: auto; padding: 14px; }
+.workspace-help-starters { display: grid; gap: 8px; justify-items: start; }
+.workspace-help-exchange { display: grid; gap: 4px; margin-bottom: 14px; }
+.workspace-help-panel .workspace-help-question { justify-self: end; padding: 7px 11px; background: var(--selected); border-radius: 13px; }
+.workspace-help-answer { white-space: pre-line; }
+.workspace-help-panel :is(p,summary) { overflow-wrap: anywhere; }
+.workspace-help-panel details { border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; }
+.workspace-help-panel summary { color: var(--mint); cursor: pointer; }
+.workspace-help-loading { color: var(--secondary); }
+.workspace-help-panel form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.workspace-help-panel form input { min-width: 0; flex: 1; }
+.workspace-help-panel form button { padding-inline: 11px; }

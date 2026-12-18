@@ -1,3 +1,6 @@
+import { PatientPreview } from "../components/PatientPreview";
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
+import { PhoneCall as SectionIcon, PhoneOutgoing, ShieldCheck } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -150,13 +153,14 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
       });
     },
     onSuccess: (res: any) => {
-      if (res?.shadow_retraining?.run_id) {
-        pushToast(
-          `Outcome recorded & model retrained (+1 rows: ${res.shadow_retraining.n_plus_one_rows}, AUC ${res.shadow_retraining.shadow_auc_roc ?? "—"}).`,
-          "ok"
-        );
+      if (res?.shadow_retraining?.status === "queued") {
+        pushToast("Outcome saved. Confirmed labels enter background training after the 30-day window.", "ok");
+      } else if (res?.shadow_retraining?.status === "needs_confirmation") {
+        pushToast("Outcome saved. Confirm no readmission once the 30-day window has closed.", "ok");
+      } else if (res?.shadow_retraining?.status === "awaiting_day_30") {
+        pushToast("Outcome saved. Training will pick it up when the 30-day window closes.", "ok");
       } else {
-        pushToast("Call discussion review & follow-up status saved.", "ok");
+        pushToast("Outcome saved.", "ok");
       }
       setSpokenSummary("");
       setOutcome30d("pending");
@@ -192,16 +196,31 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
   }, [wl, tab, search, quickFilter, mode]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
+      {user?.role === "nurse" && (
+        <section className="nurse-focus">
+          <div className="nurse-focus-icon" aria-hidden="true"><SectionIcon size={25}/></div>
+          <div>
+            <h2>Ward outreach</h2>
+            <p>Review the weekly priority queue, identify safety flags, and record patient follow-ups.</p>
+          </div>
+          {wl && mode === "operational" && (
+            <button type="button" className="btn" onClick={() => { setTab("selected"); setQuickFilter("nurse"); }}>
+              <PhoneOutgoing size={16}/> Nurse calls
+            </button>
+          )}
+        </section>
+      )}
       {/* Clean 4-Card Summary Strip */}
       {wl && mode === "operational" && tab !== "registry" && (
-        <div className="grid-kpi" style={{ marginBottom: 0 }}>
+        <div className="grid-kpi priority-tiers" style={{ marginBottom: 0 }}>
           <button
             type="button"
             className="kpi-card"
             onClick={() => { setTab("selected"); setQuickFilter(quickFilter === "p1" ? "all" : "p1"); }}
             style={{ textAlign: "left", cursor: "pointer", borderColor: quickFilter === "p1" ? "var(--danger)" : undefined }}
           >
+            <span className="tier-symbol" aria-hidden="true"><SectionIcon size={17} /></span>
             <div className="kpi-label">P1 Urgent Calls</div>
             <div className="kpi-value" style={{ color: "var(--danger)" }}>{wl.tier_summary?.P1 ?? 0}</div>
             <div className="kpi-sub">Call first · highest risk or escalation</div>
@@ -212,6 +231,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             onClick={() => { setTab("selected"); setQuickFilter("all"); }}
             style={{ textAlign: "left", cursor: "pointer" }}
           >
+            <span className="tier-symbol" aria-hidden="true"><PhoneOutgoing size={17} /></span>
             <div className="kpi-label">P2 Follow-Up Calls</div>
             <div className="kpi-value">{wl.tier_summary?.P2 ?? 0}</div>
             <div className="kpi-sub">Scheduled inside 50-call weekly limit</div>
@@ -222,14 +242,21 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             onClick={() => setTab("waitlist")}
             style={{ textAlign: "left", cursor: "pointer", borderColor: tab === "waitlist" ? "var(--moss)" : undefined }}
           >
+            <span className="tier-symbol" aria-hidden="true"><ShieldCheck size={17} /></span>
             <div className="kpi-label">P3 No Call Needed</div>
             <div className="kpi-value" style={{ color: "var(--moss)" }}>{wl.tier_summary?.P3 ?? 0}</div>
             <div className="kpi-sub">Lower risk · routine discharge care</div>
           </button>
-          <div className="kpi-card">
-            <div className="kpi-label">Avg Risk &amp; Safety</div>
-            <div className="kpi-value">{(stats.avgRisk * 100).toFixed(1)}%</div>
-            <div className="kpi-sub">{stats.escalations} safety flags · {wl.status === "approved" ? "Approved" : "Draft"}</div>
+          <div className="kpi-card risk-summary">
+            <div>
+              <div className="kpi-label">Avg Risk &amp; Safety</div>
+              <div className="kpi-sub">{stats.escalations} safety flags</div>
+              <span className={`badge ${wl.status === "approved" ? "badge-ok" : "badge-warn"}`}>
+                {wl.status === "approved" ? "Approved" : "Draft"}
+              </span>
+            </div>
+            <LiquidGauge value={stats.avgRisk} size={84} ambient
+              tone={stats.avgRisk >= .2 ? "var(--danger)" : stats.avgRisk >= .1 ? "var(--warn)" : "var(--mint)"} />
           </div>
         </div>
       )}
@@ -403,7 +430,8 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
       ) : listQ.isLoading || detailQ.isLoading ? (
         <div className="panel">Loading priority patients for {selectedWeek}...</div>
       ) : !wl ? (
-        <div className="panel" style={{ textAlign: "center", padding: "36px 20px" }}>
+        <div className="panel empty-workspace">
+          <SectionIcon size={25} aria-hidden="true" />
           <h3 style={{ margin: "0 0 6px" }}>No outreach list built for {selectedWeek} yet</h3>
           <p style={{ margin: "0 0 14px", color: "var(--text-secondary)", fontSize: 13 }}>
             Build this week’s 50-patient priority list to see who needs outreach first and why.
@@ -430,7 +458,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                 <tr key={r.encounter_id} onClick={() => setSelectedEncounter(r.encounter_id)} style={{ cursor: "pointer" }}>
                   <td className="mono">#{r.weekly_rank}</td>
                   <td className="mono">{r.encounter_id}</td>
-                  <td className="mono"><strong>{(r.risk_score * 100).toFixed(1)}%</strong></td>
+                  <td className="mono"><span className="liquid-reading"><LiquidGauge value={r.risk_score} tone="var(--chart-blue)" size={34} showValue={false} />{(r.risk_score * 100).toFixed(1)}%</span></td>
                   <td>
                     <button type="button" className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setSelectedEncounter(r.encounter_id); }}>
                       Inspect Patient
@@ -505,6 +533,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                       <td>
                         <div className="mono" style={{ fontWeight: 600, fontSize: 13, color: "var(--teal-700)" }}>
                           {r.primary_encounter_id}
+                          <PatientPreview encounterId={r.primary_encounter_id} patientId={r.entity_patient_id} risk={r.calibrated_risk_score} />
                         </div>
                         <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
                           {r.entity_patient_id}
@@ -512,19 +541,9 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                         </div>
                       </td>
                       <td>
-                        <div className="mono" style={{ fontWeight: 700, fontSize: 14, color: r.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--soot)" }}>
-                          {(r.calibrated_risk_score * 100).toFixed(1)}%
-                        </div>
-                        <div style={{ fontSize: 11, color: "var(--ink-muted)" }}>{rb.label} risk</div>
-                        <div style={{ height: 4, width: 82, borderRadius: 99, background: "rgba(0,0,0,0.06)", overflow: "hidden", marginTop: 4 }}>
-                          <div
-                            style={{
-                              height: "100%",
-                              width: `${Math.min(100, r.calibrated_risk_score * 125)}%`,
-                              background: r.calibrated_risk_score >= 0.2 ? "var(--danger)" : r.calibrated_risk_score >= 0.1 ? "var(--warn)" : "var(--ok)",
-                              borderRadius: 99,
-                            }}
-                          />
+                        <div className="queue-risk" style={{ color: r.calibrated_risk_score >= .2 ? "var(--danger)" : r.calibrated_risk_score >= .1 ? "var(--warn)" : "var(--ok)" }}>
+                          <LiquidGauge value={r.calibrated_risk_score} tone="currentColor" ambient={r === rows[0]} />
+                          <span>{rb.label} risk</span>
                         </div>
                       </td>
                       <td style={{ maxWidth: 340 }}>
@@ -590,7 +609,11 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
             <div className="modal-center" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "1px solid var(--border)", paddingBottom: 12 }}>
               <div>
-                <div className="mono" style={{ fontSize: 12, color: "var(--teal-700)", fontWeight: 700 }}>
+                <div className="review-gauge">
+                  <LiquidGauge value={callReviewRow.calibrated_risk_score} ambient size={56} showValue={false}
+                    tone={callReviewRow.calibrated_risk_score >= .2 ? "var(--danger)" : callReviewRow.calibrated_risk_score >= .1 ? "var(--warn)" : "var(--mint)"} />
+                </div>
+                <div className="mono" style={{ fontSize: 12, color: callReviewRow.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--teal-700)", fontWeight: 700 }}>
                   {callReviewRow.primary_encounter_id} · {callReviewRow.call_tier || "P2"} · {(callReviewRow.calibrated_risk_score * 100).toFixed(1)}% Risk
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: 20 }}>AI Selection Rationale &amp; Call Log</h2>
@@ -667,8 +690,8 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                 </div>
 
                 <div className="panel" style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
-                  <h3 className="panel-title">Write Call Remark (For Follow-Up)</h3>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12.5 }}>
+                  <h3 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Write Call Remark (For Follow-Up)</h3>
+                  <div className="field-grid" style={{ fontSize: 12.5 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span>Follow-Up Call Status</span>
                       <select
@@ -708,7 +731,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                       <option value="1">Unplanned 30-Day Readmission Occurred (Readmitted = 1)</option>
                     </select>
                     <span style={{ fontSize: 11, color: "var(--ink-muted)" }}>
-                      Recording a completed 30-day outcome (0 or 1) automatically triggers +1 shadow retraining while preserving frozen h3_prod_v1.1.0.
+                      Confirmed labels enter background shadow training once the 30-day window has closed. Confirm negative outcomes after day 30.
                     </span>
                   </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>

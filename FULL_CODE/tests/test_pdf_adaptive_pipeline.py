@@ -259,7 +259,7 @@ def test_multi_patient_pdf_split_target_date_and_call_list_auto_update(tmp_path:
         for idx in range(1, 7):
             assert f"IPD-MULTI-0{idx}" in selected_encs
 
-        # Recording a completed 30-day outcome (0 or 1) automatically retrains shadow model
+        # A completed 30-day outcome is saved immediately and consumed by the worker.
         out_resp = client.post(
             "/api/v1/outcomes/IPD-MULTI-01",
             headers=nurse_hdr,
@@ -275,5 +275,4 @@ def test_multi_patient_pdf_split_target_date_and_call_list_auto_update(tmp_path:
         assert out_resp.status_code == 200, out_resp.text
         odata = out_resp.json()
         assert odata["observed_readmitted_30d"] == 0
-        assert odata.get("shadow_retraining", {}).get("status") == "completed"
-
+        assert odata["shadow_retraining"]["status"] == "queued"

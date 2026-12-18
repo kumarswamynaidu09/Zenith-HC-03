@@ -1,3 +1,4 @@
+import { FilePlus2 as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -275,7 +276,7 @@ export const AddPatientsPage: React.FC<{ onWeekSelect?: (wk: string) => void }> 
   const singlePat = singleResult?.patients?.[0];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       {/* Plain-English Orientation Banner */}
       <div className="glass-accent rounded-[14px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
         <div style={{ fontSize: 13.5 }}>
@@ -314,7 +315,7 @@ export const AddPatientsPage: React.FC<{ onWeekSelect?: (wk: string) => void }> 
           <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <div>
-                <h2 className="panel-title">Guided Patient Discharge Form</h2>
+                <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Guided Patient Discharge Form</h2>
                 <div className="panel-sub">
                   Fields marked <span style={{ color: "var(--danger)" }}>*</span> are required. Leave labs blank if not ordered—missing values are preserved honestly.
                 </div>
@@ -511,7 +512,7 @@ export const AddPatientsPage: React.FC<{ onWeekSelect?: (wk: string) => void }> 
                   <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-secondary)" }}>
                     {singlePat.encounter_id} · Week {singlePat.discharge_week_start}
                   </div>
-                  <div style={{ fontSize: 30, fontWeight: 700, color: singlePat.calibrated_risk_score >= 0.2 ? "#C96A52" : "#287C78", marginTop: 4 }}>
+                  <div style={{ fontSize: 30, fontWeight: 700, color: singlePat.calibrated_risk_score >= 0.2 ? "var(--danger)" : "var(--mint)", marginTop: 4 }}>
                     {(singlePat.calibrated_risk_score * 100).toFixed(1)}%
                   </div>
                   <div style={{ fontSize: 12.5, color: "var(--ink-secondary)" }}>

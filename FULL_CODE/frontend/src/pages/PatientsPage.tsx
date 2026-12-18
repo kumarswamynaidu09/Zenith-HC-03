@@ -1,3 +1,5 @@
+import { PatientPreview } from "../components/PatientPreview";
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Upload, RotateCcw } from "lucide-react";
@@ -59,7 +61,7 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
 
   return (
     <div>
-      <div className="panel" style={{ marginBottom: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+      <div className="panel filter-strip" style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input
             className="input"
@@ -148,13 +150,18 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
               <tbody>
                 {ptsQ.data.items.map((p) => (
                   <tr key={p.encounter_id} onClick={() => setSelectedEnc(p.encounter_id)} style={{ cursor: "pointer" }}>
-                    <td className="mono" style={{ fontWeight: 600, color: "var(--teal-700)" }}>{p.encounter_id}</td>
+                    <td className="mono" style={{ fontWeight: 600, color: "var(--teal-700)" }}>{p.encounter_id}<PatientPreview encounterId={p.encounter_id} patientId={p.patient_id} age={p.age} sex={p.sex} diagnosis={p.primary_dx_norm} department={p.department} risk={p.calibrated_risk_score} /></td>
                     <td className="mono" style={{ fontSize: 11.5 }}>{p.patient_id}</td>
                     <td className="mono">{p.discharge_week_start}</td>
                     <td>{p.age} / {p.sex}</td>
                     <td>{p.department}</td>
                     <td className="mono">{p.primary_dx_norm}</td>
-                    <td className="mono" style={{ fontWeight: 700 }}>{(p.calibrated_risk_score * 100).toFixed(1)}%</td>
+                    <td>
+                      <span className={`liquid-reading badge ${p.calibrated_risk_score >= 0.2 ? "badge-danger" : p.calibrated_risk_score >= 0.1 ? "badge-warn" : "badge-ok"}`}>
+                        <LiquidGauge value={p.calibrated_risk_score} size={30} showValue={false} tone="currentColor" />
+                        {(p.calibrated_risk_score * 100).toFixed(1)}%
+                      </span>
+                    </td>
                     <td>
                       <div style={{ fontWeight: 500 }}>{p.primary_intervention}</div>
                       {p.clinical_risk_category?.category_label && (

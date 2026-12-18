@@ -160,7 +160,7 @@ export const PatientIntelligenceDrawer: React.FC<DrawerProps> = ({ encounterId, 
             {/* Question 1: What do we know about this patient? */}
             <section className="panel" style={{ padding: "14px 16px" }}>
               <h3 className="panel-title" style={{ marginBottom: 8 }}>1. What do we know about this patient?</h3>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 13 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(210px,100%),1fr))", gap: 8, fontSize: 13 }}>
                 <div><strong>Age / Sex:</strong> {obs.age ?? "—"} yrs · {obs.sex ?? "—"}</div>
                 <div><strong>Payer:</strong> {obs.payer_type ?? "—"}</div>
                 <div><strong>Stay Dates:</strong> {d.admit_date} to {d.discharge_date}</div>
@@ -266,7 +266,7 @@ export const PatientIntelligenceDrawer: React.FC<DrawerProps> = ({ encounterId, 
                   {posContribs.slice(0, 4).map((c: any) => (
                     <div key={c.feature} style={{ fontSize: 12.5, marginBottom: 6 }}>
                       <div style={{ fontWeight: 500 }}>{c.readable}</div>
-                      <div style={{ height: 5, background: "#f1f5f9", borderRadius: 3, marginTop: 2 }}>
+                      <div style={{ height: 5, background: "var(--raised)", borderRadius: 3, marginTop: 2 }}>
                         <div style={{ width: `${(Math.abs(c.shap_log_odds_raw_model) / maxShap) * 100}%`, height: "100%", background: "var(--danger-700)", borderRadius: 3 }} />
                       </div>
                     </div>
@@ -279,7 +279,7 @@ export const PatientIntelligenceDrawer: React.FC<DrawerProps> = ({ encounterId, 
                   {negContribs.slice(0, 4).map((c: any) => (
                     <div key={c.feature} style={{ fontSize: 12.5, marginBottom: 6 }}>
                       <div style={{ fontWeight: 500 }}>{c.readable}</div>
-                      <div style={{ height: 5, background: "#f1f5f9", borderRadius: 3, marginTop: 2 }}>
+                      <div style={{ height: 5, background: "var(--raised)", borderRadius: 3, marginTop: 2 }}>
                         <div style={{ width: `${(Math.abs(c.shap_log_odds_raw_model) / maxShap) * 100}%`, height: "100%", background: "var(--ok-700)", borderRadius: 3 }} />
                       </div>
                     </div>
@@ -385,7 +385,7 @@ export const PatientIntelligenceDrawer: React.FC<DrawerProps> = ({ encounterId, 
                 )}
               </div>
               {hasPermission("workflow:write") ? (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12.5 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(210px,100%),1fr))", gap: 8, fontSize: 12.5 }}>
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <span>Who is coming (Arrival Status)</span>
                     <select className="select" value={arrivalStatus} onChange={(e) => setArrivalStatus(e.target.value)}>

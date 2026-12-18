@@ -1,3 +1,6 @@
+import { PatientPreview } from "../components/PatientPreview";
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
+import { Activity as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, CheckCircle2, Play, RefreshCw, ShieldAlert, Watch } from "lucide-react";
@@ -60,10 +63,10 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
   const queueItems: any[] = queueQ.data?.items ?? queueQ.data?.queue ?? [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+    <div className="workspace-stack">
+      <div className="section-navigation">
         <div>
-          <h2 className="panel-title">Post-Discharge Recovery Monitoring</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Post-Discharge Recovery Monitoring</h2>
           <p className="panel-sub">
             Enrolled patient telemetry, Fire-Boltt FB BSW052 device sync state, and recovery priority queue.
           </p>
@@ -72,6 +75,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
           <button
             type="button"
             className={`btn btn-sm ${subTab === "pulse" ? "btn-primary" : ""}`}
+            aria-pressed={subTab === "pulse"}
             onClick={() => setSubTab("pulse")}
           >
             <ShieldAlert size={13} /> Coming / Reporting / Worsening ({pulseQ.data?.worsening_count ?? 0})
@@ -79,6 +83,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
           <button
             type="button"
             className={`btn btn-sm ${subTab === "enrolled" ? "btn-primary" : ""}`}
+            aria-pressed={subTab === "enrolled"}
             onClick={() => setSubTab("enrolled")}
           >
             <Watch size={13} /> Enrolled Patients ({enrolledList.length})
@@ -86,6 +91,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
           <button
             type="button"
             className={`btn btn-sm ${subTab === "queue" ? "btn-primary" : ""}`}
+            aria-pressed={subTab === "queue"}
             onClick={() => setSubTab("queue")}
           >
             <Activity size={13} /> Recovery Queue ({queueItems.length})
@@ -93,6 +99,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
           <button
             type="button"
             className="btn btn-sm"
+            aria-label="Refresh recovery data"
             onClick={() => {
               pulseQ.refetch();
               overviewQ.refetch();
@@ -107,27 +114,27 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
       {subTab === "pulse" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-            <div className="panel" style={{ padding: "12px 14px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>Expected Follow-up / Coming</div>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>
+            <div className="kpi-card">
+              <div className="kpi-label">Expected Follow-up / Coming</div>
+              <div className="kpi-value">
                 {(pulseQ.data?.coming_summary?.expected_followup ?? 0) + (pulseQ.data?.coming_summary?.arrived_clinic ?? 0)}
               </div>
               <div style={{ fontSize: 11, color: "var(--ink-secondary)" }}>
                 Readmitted (+1): {pulseQ.data?.coming_summary?.readmitted_unplanned ?? 0}
               </div>
             </div>
-            <div className="panel" style={{ padding: "12px 14px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>Actively Reporting</div>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color: "var(--moss)" }}>
+            <div className="kpi-card">
+              <div className="kpi-label">Actively Reporting</div>
+              <div className="kpi-value" style={{ color: "var(--moss)" }}>
                 {(pulseQ.data?.reporting_summary?.reporting_active ?? 0) + (pulseQ.data?.reporting_summary?.manual_checkin ?? 0)}
               </div>
               <div style={{ fontSize: 11, color: "var(--ink-secondary)" }}>
                 Silent / Unreported: {pulseQ.data?.reporting_summary?.silent_nonreporting ?? 0}
               </div>
             </div>
-            <div className="panel" style={{ padding: "12px 14px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>Worsening Symptoms</div>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color: "var(--danger)" }}>
+            <div className="kpi-card">
+              <div className="kpi-label">Worsening Symptoms</div>
+              <div className="kpi-value" style={{ color: "var(--danger)" }}>
                 {pulseQ.data?.worsening_count ?? 0}
               </div>
               <div style={{ fontSize: 11, color: "var(--ink-secondary)" }}>Prioritized for immediate clinician contact</div>
@@ -160,7 +167,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                       const isWorse = it.effective_symptom_trajectory === "worsening" || it.arrival_status === "readmitted_unplanned";
                       return (
                         <tr key={it.encounter_id}>
-                          <td className="mono">{it.encounter_id}</td>
+                          <td className="mono">{it.encounter_id}<PatientPreview encounterId={it.encounter_id} risk={Number(it.calibrated_risk_score || 0)} /></td>
                           <td>
                             <span
                               className={`badge ${
@@ -174,9 +181,15 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                               {cat?.category_label || it.department}
                             </span>
                           </td>
-                          <td className="mono">{(Number(it.calibrated_risk_score || 0) * 100).toFixed(1)}%</td>
-                          <td className="mono" style={{ fontSize: 11.5 }}>{it.arrival_status || "expected_followup"}</td>
-                          <td className="mono" style={{ fontSize: 11.5 }}>{it.effective_reporting_status}</td>
+                          <td className="mono">
+                            <span className="liquid-reading">
+                              <LiquidGauge value={Number(it.calibrated_risk_score || 0)} size={32} showValue={false}
+                                tone={isWorse ? "var(--danger)" : "var(--chart-blue)"} />
+                              {(Number(it.calibrated_risk_score || 0) * 100).toFixed(1)}%
+                            </span>
+                          </td>
+                          <td className="status-label">{(it.arrival_status || "expected_followup").replaceAll("_", " ")}</td>
+                          <td className="status-label">{it.effective_reporting_status?.replaceAll("_", " ")}</td>
                           <td>
                             <span className={`badge ${isWorse ? "badge-danger" : "badge-neutral"}`}>
                               {it.effective_symptom_trajectory}
@@ -261,7 +274,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                 </div>
 
                 {activePatient.latest_telemetry ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(140px,100%), 1fr))", gap: 8 }}>
                     <div className="glass-subtle" style={{ padding: 10 }}>
                       <div className="mono" style={{ fontSize: 10, color: "var(--ink-muted)" }}>HEART RATE</div>
                       <div style={{ fontSize: 18, fontWeight: 600 }}>{activePatient.latest_telemetry.heart_rate_bpm ?? "—"} bpm</div>

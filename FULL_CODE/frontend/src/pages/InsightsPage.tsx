@@ -1,3 +1,4 @@
+import { ChartNoAxesCombined as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Info, Sparkles, Scale, ChevronDown } from "lucide-react";
@@ -50,7 +51,7 @@ export const InsightsPage: React.FC<{ selectedWeek: string; initialTab?: "impact
   const pol = hold?.policy_comparison || {};
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       <div className="segmented" role="tablist" aria-label="Insights views">
         <button
           type="button"
@@ -87,7 +88,7 @@ export const InsightsPage: React.FC<{ selectedWeek: string; initialTab?: "impact
             <div className="panel">
               <div className="panel-header">
                 <div>
-                  <h2 className="panel-title">Scenario Assumptions</h2>
+                  <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Scenario Assumptions</h2>
                   <div className="panel-sub">Test how changing weekly outreach capacity or contact success changes projected impact.</div>
                 </div>
               </div>
@@ -219,8 +220,12 @@ export const InsightsPage: React.FC<{ selectedWeek: string; initialTab?: "impact
                         {(m.ece * 100).toFixed(2)}%
                       </span>
                     </td>
-                    <td className="num">{(m.recall_at_50_pooled * 100).toFixed(1)}%</td>
-                    <td className="num">{(m.share_of_call_list * 100).toFixed(1)}%</td>
+                    <td className="num">{(m.recall_at_50_pooled * 100).toFixed(1)}%
+                      {m.recall_at_50_pooled != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * m.recall_at_50_pooled}%` }} /></div>}
+                    </td>
+                    <td className="num">{(m.share_of_call_list * 100).toFixed(1)}%
+                      {m.share_of_call_list != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * m.share_of_call_list}%` }} /></div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

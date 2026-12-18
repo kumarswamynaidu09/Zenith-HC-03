@@ -1,3 +1,4 @@
+import { HeartPulse as SectionIcon } from "lucide-react";
 import React from "react";
 import { Activity, ArrowRight, HeartPulse, Moon, ShieldCheck, Smartphone, Wind, AlertTriangle } from "lucide-react";
 
@@ -38,7 +39,7 @@ const PLANNED_METRICS = [
 
 export const ConnectedCarePage: React.FC = () => {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div className="workspace-stack">
       {/* Explicit Planned Integration Notice */}
       <div className="banner banner-warn" role="status">
         <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -55,7 +56,7 @@ export const ConnectedCarePage: React.FC = () => {
         <div className="panel-header">
           <div>
             <div className="badge badge-warn" style={{ marginBottom: 8 }}>Planned Integration</div>
-            <h2 className="panel-title">Future Longitudinal Monitoring Architecture</h2>
+            <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Future Longitudinal Monitoring Architecture</h2>
             <p className="panel-sub">
               End-to-end data flow designed as a separate consent-gated pipeline and separate validation requirement.
             </p>
@@ -77,7 +78,7 @@ export const ConnectedCarePage: React.FC = () => {
               style={{
                 padding: 16,
                 borderRadius: 12,
-                background: "rgba(244, 241, 222, 0.65)",
+                background: "var(--raised)",
                 border: "1px solid var(--hairline)",
                 display: "flex",
                 flexDirection: "column",

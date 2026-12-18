@@ -1,3 +1,4 @@
+import { ClipboardCheck as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Bot, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
@@ -54,10 +55,10 @@ export const AgentActivityPage: React.FC = () => {
   const canApprove = hasPermission("intervention:approve");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="workspace-stack">
       <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h2 className="panel-title">Clinical Reviewer &amp; Agentic Care Proposals</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Clinical Reviewer &amp; Agentic Care Proposals</h2>
           <p className="panel-sub">
             Review care-coordination proposals, inspect rationale and staff workload, and record human approval or rejection.
           </p>
@@ -94,7 +95,8 @@ export const AgentActivityPage: React.FC = () => {
       {/* Proposals & Tasks */}
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {tasks.length === 0 ? (
-          <div className="panel">
+          <div className="panel empty-workspace">
+            <SectionIcon size={25} aria-hidden="true" />
             <div className="panel-sub">
               No pending agentic proposals yet. Enroll a patient or load a recovery scenario in Recovery Monitoring to generate proposals.
             </div>
@@ -107,14 +109,14 @@ export const AgentActivityPage: React.FC = () => {
             return (
               <div key={t.task_id} className="panel" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                     <Bot size={16} style={{ color: "var(--moss)" }} />
                     <span className="mono" style={{ fontWeight: 600 }}>{t.task_id}</span>
                     <span style={{ fontSize: 12.5, color: "var(--ink-secondary)" }}>
                       Patient <span className="mono">{t.entity_patient_id}</span> · Role: <strong>{t.plan?.recommended_role || "care_team"}</strong>
                     </span>
                   </div>
-                  <span className="badge badge-neutral mono">{t.status}</span>
+                  <span className={`badge mono ${!isDecided ? "badge-warn" : t.status === "rejected" ? "badge-danger" : "badge-ok"}`}>{t.status}</span>
                 </div>
 
                 <div style={{ fontSize: 12.5, color: "var(--ink-secondary)" }}>

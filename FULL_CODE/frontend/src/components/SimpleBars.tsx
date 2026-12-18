@@ -23,7 +23,7 @@ export const SimpleBars: React.FC<{ items: BarItem[]; color?: string }> = ({
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-secondary)" }} title={item.label}>
               {item.label}
             </span>
-            <div style={{ height: 10, background: "#eef2f6", borderRadius: 2, overflow: "hidden" }} aria-hidden="true">
+            <div style={{ height: 10, background: "var(--raised)", borderRadius: 2, overflow: "hidden" }} aria-hidden="true">
               <div style={{ width: `${pct}%`, height: "100%", background: color }} />
             </div>
             <span className="mono" style={{ textAlign: "right", fontWeight: 600 }}>

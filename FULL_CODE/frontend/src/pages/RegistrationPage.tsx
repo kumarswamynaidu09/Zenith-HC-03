@@ -116,7 +116,7 @@ function DeterministicQrMatrix({ payload }: { payload: string }) {
     <svg width="156" height="156" viewBox={`0 0 ${size} ${size}`} style={{ background: "#FFFFFF", padding: 8, borderRadius: 12, border: "1px solid var(--hairline)" }} aria-label="Enrollment QR code">
       {cells.map((on, idx) =>
         on ? (
-          <rect key={idx} x={idx % size} y={Math.floor(idx / size)} width={1} height={1} fill="#2D3536" />
+          <rect key={idx} x={idx % size} y={Math.floor(idx / size)} width={1} height={1} fill="#090e12" />
         ) : null
       )}
     </svg>
@@ -291,16 +291,10 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="workspace-stack">
       {/* Workspace Header + Sub-Tabs */}
-      <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-        <div>
-          <h2 className="panel-title">Patient Registration, Document Intake & Enrollment</h2>
-          <p className="panel-sub">
-            Onboard discharge encounters via multi-document PDF intake, manual entry, or CSV batch, then issue Android enrollment codes.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="section-navigation">
+        <div role="group" aria-label="Patient Registration, Document Intake & Enrollment">
           {[
             { id: "pdf", label: "PDF Intake", icon: FileText },
             { id: "manual", label: "Manual & Search", icon: UserPlus },
@@ -312,6 +306,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={tab === item.id}
                 className={`btn btn-sm ${tab === item.id ? "btn-primary" : ""}`}
                 onClick={() => setTab(item.id as typeof tab)}
               >
@@ -359,7 +354,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
         <div className="grid-2" style={{ gap: 18, alignItems: "start" }}>
           <div className="panel">
             <h3 className="panel-title" style={{ marginBottom: 12 }}>Register New Synthetic Encounter</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+            <div className="field-grid">
               {Object.entries(manualForm).map(([key, val]) => (
                 <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <span className="mono" style={{ fontSize: 10.5, color: "var(--ink-muted)" }}>{key}</span>

@@ -110,14 +110,14 @@ export const PersistentEmblem: React.FC = () => {
       <svg viewBox="0 0 1440 900" preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }} fill="none">
         <defs>
           <linearGradient id="diagLine1" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D4C4A8" stopOpacity="0.18" />
-            <stop offset="45%" stopColor="#415A77" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#0D1B2A" stopOpacity="0.68" />
+            <stop offset="0%" stopColor="var(--mint)" stopOpacity="0.18" />
+            <stop offset="45%" stopColor="var(--chart-blue)" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="var(--surface)" stopOpacity="0.68" />
           </linearGradient>
           <linearGradient id="diagLine2" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#778D7A" stopOpacity="0.18" />
-            <stop offset="50%" stopColor="#778D7A" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#1B263B" stopOpacity="0.58" />
+            <stop offset="0%" stopColor="var(--chart-teal)" stopOpacity="0.18" />
+            <stop offset="50%" stopColor="var(--chart-teal)" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="var(--ink)" stopOpacity="0.58" />
           </linearGradient>
         </defs>
 
@@ -144,9 +144,9 @@ export const PersistentEmblem: React.FC = () => {
           strokeLinecap="round"
         />
 
-        <circle className="diag-node" cx="380" cy="645" r="5" fill="#415A77" />
-        <circle className="diag-node" cx="765" cy="400" r="6.5" fill="#778D7A" />
-        <circle className="diag-node" cx="1115" cy="195" r="5" fill="#1B263B" />
+        <circle className="diag-node" cx="380" cy="645" r="5" fill="var(--chart-blue)" />
+        <circle className="diag-node" cx="765" cy="400" r="6.5" fill="var(--chart-teal)" />
+        <circle className="diag-node" cx="1115" cy="195" r="5" fill="var(--ink)" />
       </svg>
     </div>
   );

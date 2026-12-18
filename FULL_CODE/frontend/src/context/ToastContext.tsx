@@ -33,7 +33,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <button
               type="button"
               onClick={() => setToasts((p) => p.filter((x) => x.id !== t.id))}
-              style={{ background: "transparent", border: "none", color: "#fff", cursor: "pointer", fontWeight: 700 }}
+              style={{ background: "transparent", border: "none", color: "currentColor", cursor: "pointer", fontWeight: 700 }}
               aria-label="Dismiss notification"
             >
               ×

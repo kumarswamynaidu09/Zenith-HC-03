@@ -1,3 +1,4 @@
+import { Settings2 as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
@@ -24,6 +25,7 @@ export const ConfigPage: React.FC = () => {
   const shadowQ = useQuery({
     queryKey: ["shadow-status"],
     queryFn: () => apiRequest<any>("/api/v1/model/shadow-status"),
+    refetchInterval: 10_000,
   });
 
   const shadowMut = useMutation({
@@ -78,7 +80,7 @@ export const ConfigPage: React.FC = () => {
   const c = cfgQ.data;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       <div className="banner banner-info" style={{ marginBottom: 0 }}>
         <span>
           Active Version: <strong className="mono">{c.version}</strong> · Historical approved outreach lists remain locked and unchanged when settings are updated.
@@ -89,7 +91,7 @@ export const ConfigPage: React.FC = () => {
         <div className="panel">
           <div className="panel-header">
             <div>
-              <h2 className="panel-title">Hospital Capacity &amp; Staffing Rules</h2>
+              <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Hospital Capacity &amp; Staffing Rules</h2>
               <div className="panel-sub">Configure weekly outreach limits and pharmacist availability</div>
             </div>
           </div>
@@ -153,7 +155,7 @@ export const ConfigPage: React.FC = () => {
           <div>
             <h2 className="panel-title">Post-Prediction (+1 Outcomes) Shadow Retraining</h2>
             <div className="panel-sub">
-              Incorporates labeled post-discharge +1 readmission outcomes into a separate next-cohort candidate model while preserving frozen {shadowQ.data?.frozen_production_model || "h3_prod_v1.1.0"}.
+              Confirmed 30-day outcomes are picked up automatically. Candidate metrics use a separate patient holdout. Staff predictions continue to use {shadowQ.data?.frozen_production_model || "h3_prod_v1.1.0"}.
             </div>
           </div>
           {hasPermission("config:write") && (
@@ -178,7 +180,7 @@ export const ConfigPage: React.FC = () => {
             Pending New +1 Rows: {shadowQ.data?.pending_plus_one_for_retrain ?? 0}
           </span>
           <span className="badge badge-ok mono">
-            Frozen Production Intact: {shadowQ.data?.frozen_production_intact ? "YES" : "YES"}
+            Frozen Production Intact: {shadowQ.data ? (shadowQ.data.frozen_production_intact ? "YES" : "NO") : "—"}
           </span>
         </div>
         {(shadowQ.data?.runs || []).length > 0 && (
@@ -225,7 +227,7 @@ export const AuditPage: React.FC = () => {
   });
 
   return (
-    <div>
+    <div className="workspace-stack">
       {verQ.data && (
         <div className={`banner ${verQ.data.chain_valid ? "banner-info" : "banner-danger"}`}>
           <ShieldCheck size={16} />

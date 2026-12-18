@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
+import logging
 import json
 import os
 import threading
@@ -18,6 +20,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request,
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from h3_readmission.api.auth import (
     ROLE_PERMISSIONS,
@@ -46,9 +49,22 @@ from h3_readmission.api.schemas import (
 )
 from h3_readmission.api.service import H3ApplicationService
 from h3_readmission.api.storage import ConflictError
+from h3_readmission.workspace_help import answer_workspace_question
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit for CSV / Excel onboarding
 MAX_UPLOAD_ROWS = 2000
+
+
+class ImportedOutcome(PostDischargeOutcomeRequest):
+    encounter_id: str = Field(min_length=1, max_length=150)
+
+
+class OutcomeBatchRequest(BaseModel):
+    outcomes: list[ImportedOutcome] = Field(min_length=1, max_length=250)
+
+
+class WorkspaceHelpRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
 
 
 def parse_column_mapping(value: str | None) -> dict[str, str | None] | None:
@@ -92,7 +108,24 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         service.initialize()
         app.state.service = service
-        yield
+        interval = max(1, int(os.environ.get("H3_OUTCOME_TRAINING_INTERVAL_SECONDS", "30")))
+        stop_training = threading.Event()
+
+        def train_outcomes() -> None:
+            while not stop_training.is_set():
+                try:
+                    service.train_due_outcomes()
+                except Exception:
+                    logging.getLogger(__name__).exception("Automatic shadow training failed; queued outcomes will be retried.")
+                stop_training.wait(interval)
+
+        worker = threading.Thread(target=train_outcomes, name="outcome-training", daemon=True)
+        worker.start()
+        try:
+            yield
+        finally:
+            stop_training.set()
+            await asyncio.to_thread(worker.join)
 
     app = FastAPI(
         title="ZENITH'26 HC-03 — Readmission Risk & Care Coordination API",
@@ -807,6 +840,29 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         return svc.get_model_verification_report()
 
+    @app.post("/api/v1/outcomes", tags=["Monitoring & +1 Outcomes"])
+    def import_outcomes(
+        body: OutcomeBatchRequest,
+        user: dict = Depends(require_permission("workflow:write")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        results = []
+        for row in body.outcomes:
+            try:
+                saved = svc.record_post_discharge_outcome(
+                    **row.model_dump(), actor=user["sub"], actor_role=user["role"]
+                )
+                results.append({
+                    "encounter_id": row.encounter_id,
+                    "saved": True,
+                    "training": saved.get("shadow_retraining"),
+                })
+            except KeyError:
+                results.append({"encounter_id": row.encounter_id, "saved": False, "error": "Encounter not found"})
+            except ValueError as exc:
+                results.append({"encounter_id": row.encounter_id, "saved": False, "error": str(exc)})
+        return {"results": results}
+
     @app.post("/api/v1/outcomes/{encounter_id}", tags=["Monitoring & +1 Outcomes"])
     def record_outcome(
         encounter_id: str,
@@ -834,6 +890,13 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         svc: H3ApplicationService = Depends(get_svc),
     ) -> dict[str, Any]:
         return svc.get_cohort_recovery_pulse(week=week, limit=limit)
+
+    @app.post("/api/v1/help/chat", tags=["Workspace Help"])
+    def workspace_help(
+        body: WorkspaceHelpRequest,
+        _: dict = Depends(require_permission("read")),
+    ) -> dict[str, Any]:
+        return answer_workspace_question(body.question.strip())
 
     @app.get("/api/v1/model/shadow-status", tags=["Model"])
     def shadow_status(

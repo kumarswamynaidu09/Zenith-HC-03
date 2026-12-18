@@ -1,8 +1,16 @@
+import { WorkspaceHelp } from "./WorkspaceHelp";
+import { LiquidInterface } from "./reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  CalendarDays,
+  ChevronDown,
+  Moon,
+  Sun,
+  Route,
+  X,
   ArrowUpRight,
   BarChart3,
   Bot,
@@ -27,6 +35,25 @@ import type { HealthResponse, WeekSummary } from "../api/types";
 import { isPathAllowedForRole, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "./VisualWidgets";
 
+export function ThemeToggle() {
+  const [light, setLight] = useState(() => document.documentElement.dataset.theme === "light");
+  function switchTheme() {
+    const next = light ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    setLight(!light);
+    try {
+      localStorage.setItem("lumera-theme", next);
+    } catch {
+      // The current document still reflects the selected theme.
+    }
+  }
+  return (
+    <button className="theme-toggle" type="button" aria-label="Light mode" aria-pressed={light} onClick={switchTheme}>
+      {light ? <Moon size={17} /> : <Sun size={17} />}<span>{light ? "Dark mode" : "Light mode"}</span>
+    </button>
+  );
+}
+
 interface AppShellProps {
   title: string;
   description: string;
@@ -50,6 +77,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
+  const nav = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>(".active");
+    if (link && nav.current) {
+      nav.current.scrollTop = link.offsetTop - (nav.current.clientHeight - link.offsetHeight) / 2;
+    }
+  }, [location.pathname, collapsed, navOpen]);
   const flowStages = [
     {
       step: "1",
@@ -114,8 +148,16 @@ export const AppShell: React.FC<AppShellProps> = ({
     { to: "/audit", label: "Audit History", icon: ShieldCheck, perm: "audit:read" },
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
+  const destinations = [...primaryNav, ...secondaryNav];
+  const groups = [
+    { name: "Patient care", links: primaryNav.filter(item => ["/dashboard", "/registration", "/patients", "/call-list", "/recovery"].includes(item.to)) },
+    { name: "Coordination", links: destinations.filter(item => ["/agent-activity", "/care-journey", "/team-workload", "/connected-care"].includes(item.to)) },
+    { name: "Insights & oversight", links: destinations.filter(item => ["/risk-analytics", "/fairness", "/model-info", "/config", "/audit"].includes(item.to)) },
+  ];
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-screen={location.pathname.slice(1)}>
+      <LiquidInterface />
       {navOpen && (
         <div
           onClick={() => setNavOpen(false)}
@@ -137,6 +179,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
             )}
           </div>
+          <button className="mobile-close btn" type="button" aria-label="Close navigation" onClick={() => setNavOpen(false)}><X size={18} /></button>
           <button
             type="button"
             className="sidebar-collapse-btn"
@@ -148,30 +191,11 @@ export const AppShell: React.FC<AppShellProps> = ({
           </button>
         </div>
 
-        <nav className="sidebar-nav">
-          <div className="nav-section-label">{collapsed ? "Core" : "Platform"}</div>
-          {primaryNav.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-                onClick={() => setNavOpen(false)}
-                title={collapsed ? item.label : undefined}
-                aria-label={item.label}
-              >
-                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
-                {!collapsed && <span>{item.label}</span>}
-              </NavLink>
-            );
-          })}
-          {secondaryNav.length > 0 && (
-            <>
-              <div className="nav-section-label" style={{ marginTop: 10 }}>
-                {collapsed ? "Ops" : "Role Operations"}
-              </div>
-              {secondaryNav.map((item) => {
+        <nav className="sidebar-nav" ref={nav}>
+          {groups.map(group => group.links.length > 0 && (
+            <div key={group.name} className="nav-section">
+              {!collapsed && <div className="nav-category">{group.name}</div>}
+              {group.links.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink
@@ -182,14 +206,20 @@ export const AppShell: React.FC<AppShellProps> = ({
                     title={collapsed ? item.label : undefined}
                     aria-label={item.label}
                   >
-                    <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
-                    {!collapsed && <span>{item.label}</span>}
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <span className="nav-highlight" />}
+                        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+                        {!collapsed && <span>{item.label}</span>}
+                      </>
+                    )}
                   </NavLink>
                 );
               })}
-            </>
-          )}
+            </div>
+          ))}
         </nav>
+        <ThemeToggle />
 
         <div className="sidebar-footer">
           <Link
@@ -203,7 +233,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               color: "var(--moss)",
               textDecoration: "none",
               fontWeight: 500,
-              marginBottom: collapsed ? 0 : 8,
+              marginBottom: 0,
             }}
           >
             <Activity size={14} />
@@ -232,6 +262,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             >
               <Menu size={15} />
             </button>
+            <CalendarDays className="week-icon" size={17} />
             <label htmlFor="global-week-select" style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-secondary)" }}>
               Discharge week
             </label>
@@ -265,74 +296,60 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ? "Backend offline"
                 : `${healthQ.data?.indexed_encounters ?? "..."} discharges indexed`}
             </span>
-            <span
-              className="badge badge-neutral mono"
-              title={`Signed in as ${user?.display_name || "Staff"} (${user?.role || "unknown"})`}
-              style={{ fontSize: 12, padding: "5px 10px" }}
-            >
-              {user?.display_name || user?.username} · {user?.role?.replace("_", " ")}
-            </span>
+            <div className="staff-profile" title={`Signed in as ${user?.display_name || "Staff"} (${user?.role || "unknown"})`}>
+              <span aria-hidden="true">{(user?.display_name || user?.username || "S").slice(0,1)}</span>
+              <div><strong>{user?.display_name || user?.username}</strong>
+                <small>{user?.role?.replaceAll("_", " ")}</small>
+              </div>
+            </div>
             <button
               type="button"
               className="btn btn-sm"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={() => {
                 logout();
                 navigate("/signin");
               }}
             >
-              <LogOut size={13} /> Sign out
+              <LogOut size={15} /><span>Sign out</span>
             </button>
           </div>
         </header>
 
         <div className="page-header" style={{ paddingBottom: 6 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 420px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-              {flowStages.map((st, i) => {
-                const active = st.activePaths.includes(location.pathname);
-                const pill = (
-                  <span
-                    key={st.step}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                      padding: "3px 9px",
-                      borderRadius: 99,
-                      fontSize: 11,
-                      fontWeight: active ? 700 : 500,
-                      background: active ? "var(--moss)" : st.allowed ? "rgba(255,255,255,0.75)" : "transparent",
-                      color: active ? "#fff" : st.allowed ? "var(--ink-secondary)" : "var(--ink-muted)",
-                      border: active ? "1px solid var(--moss)" : "1px solid var(--hairline)",
-                    }}
-                  >
-                    <span className="mono" style={{ fontSize: 10 }}>{st.step}.</span>
-                    {st.label}
-                  </span>
-                );
-                return (
-                  <React.Fragment key={st.step}>
-                    {i > 0 && <span style={{ color: "var(--ink-muted)", fontSize: 11 }}>→</span>}
-                    {st.allowed && !active ? (
-                      <Link to={st.to} style={{ textDecoration: "none" }}>
-                        {pill}
-                      </Link>
-                    ) : (
-                      pill
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
             <div>
               <h1 className="page-title">{title}</h1>
               <p className="page-desc">{description}</p>
             </div>
           </div>
+          <details className="flow-menu" key={location.pathname}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}>
+            <summary className="btn"><Route size={16} />Care workflow<ChevronDown size={14} /></summary>
+            <div>
+              {flowStages.map(st => {
+                const active = st.activePaths.includes(location.pathname);
+                const label = <><b>{st.step}</b>{st.label}</>;
+                return st.allowed && !active
+                  ? <Link key={st.step} to={st.to}>{label}<ArrowUpRight size={14} /></Link>
+                  : <span key={st.step} aria-current={active ? "step" : undefined}>{label}</span>;
+              })}
+            </div>
+          </details>
           {actions && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{actions}</div>}
         </div>
 
         <main className="page-body page-enter">{children}</main>
+        {!user?.offlineMode && <WorkspaceHelp />}
       </div>
     </div>
   );

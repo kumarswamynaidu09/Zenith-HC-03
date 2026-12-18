@@ -1,6 +1,7 @@
+import { LiquidInterface } from "../components/reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, KeyRound, ShieldCheck, Stethoscope, UserCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, KeyRound, ShieldCheck, Stethoscope, UserCheck, UsersRound, Pill, ClipboardPlus, Settings2 } from "lucide-react";
 import { ApiError } from "../api/client";
 import { roleHomePath, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "../components/VisualWidgets";
@@ -8,36 +9,42 @@ import { BrandLogo } from "../components/VisualWidgets";
 const STAFF_ROLES = [
   {
     username: "registrar1",
+    icon: ClipboardPlus,
     title: "Patient Registration Officer",
     subtitle: "Meera · Patient intake, PDF extraction, CSV onboarding & enrollment codes only",
     targetLabel: "Registration Desk",
   },
   {
     username: "coordinator",
+    icon: UsersRound,
     title: "Care Coordinator",
     subtitle: "Maya · Overview, P1/P2/P3 call list generation, staff workload & analytics",
     targetLabel: "Operations Hub",
   },
   {
     username: "nurse1",
+    icon: Stethoscope,
     title: "Ward Nurse / Outreach",
     subtitle: "Nurse Priya · Follow-up call queue, worsening recovery tracker & +1 updates",
     targetLabel: "Nurse Call Queue",
   },
   {
     username: "pharmacist1",
+    icon: Pill,
     title: "Hospital Pharmacist",
     subtitle: "Dr. Arjun · Medication review care journey, proposals & patient profiles",
     targetLabel: "Medication Queue",
   },
   {
     username: "reviewer",
+    icon: UserCheck,
     title: "Clinical Reviewer",
     subtitle: "Dr. Rao · Approve worklists/agent proposals, fairness & audit verification",
     targetLabel: "Reviewer Approvals",
   },
   {
     username: "admin",
+    icon: Settings2,
     title: "Hospital Administrator",
     subtitle: "System Admin · Capacity config, +1 shadow retraining, audit & governance",
     targetLabel: "Admin & Shadow ML",
@@ -84,18 +91,26 @@ export const SignInPage: React.FC = () => {
 
   return (
     <div
-      className="bg-dot-grain"
+      className="staff-login"
       style={{
         minHeight: "100vh",
         padding: "32px 24px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        backgroundColor: "#F2EFE2",
         color: "var(--soot)",
       }}
     >
-      <div style={{ maxWidth: 980, width: "100%", margin: "0 auto" }}>
+      <LiquidInterface />
+      <div className="login-crowd" aria-hidden="true">
+        {[2, 18, 36, 50, 76, 28, 66, 92, 54, 15, 10, 46, 31, 87, 101, 3].map((cell, i) => (
+          <span key={cell} style={{
+            backgroundPosition: `${(cell % 15) * 100 / 14}% ${Math.floor(cell / 15) * 100 / 6}%`,
+            animationDelay: `${i * 45}ms`,
+          }} />
+        ))}
+      </div>
+      <div className="login-content" style={{ maxWidth: 1060, width: "100%", margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
           <button type="button" className="btn btn-sm" onClick={() => navigate("/landing")}>
             <ArrowLeft size={14} /> Back to Overview
@@ -108,16 +123,16 @@ export const SignInPage: React.FC = () => {
 
         <div className="grid-2" style={{ gap: 24, alignItems: "stretch" }}>
           {/* Left: Unified Credentials Sign-In */}
-          <div className="glass-panel" style={{ padding: 28, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div className="glass-panel credentials" style={{ padding: 28, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <div>
               <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--moss)", letterSpacing: "0.1em", marginBottom: 8 }}>
-                UNIFIED HOSPITAL SIGN-IN
+                STAFF SIGN-IN
               </div>
-              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 34, fontWeight: 400, lineHeight: 1.08 }}>
+              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 34, fontWeight: 600, lineHeight: 1.08 }}>
                 Sign in to your clinical workspace.
               </h1>
               <p style={{ margin: "0 0 22px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                Your backend-verified role determines authorized views, actions, and approval gates.
+                Enter your staff username or select your role from the directory.
               </p>
 
               <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -125,10 +140,11 @@ export const SignInPage: React.FC = () => {
                   <span style={{ fontSize: 12.5, fontWeight: 600 }}>Staff Username</span>
                   <input
                     className="input"
+                    id="login-user"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g. registrar1, coordinator, nurse1, pharmacist1, reviewer, admin"
+                    placeholder="e.g. coordinator"
                     required
                     autoComplete="username"
                   />
@@ -139,6 +155,7 @@ export const SignInPage: React.FC = () => {
                   <input
                     ref={passwordInputRef}
                     className="input"
+                    id="login-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -179,18 +196,18 @@ export const SignInPage: React.FC = () => {
 
             <div className="glass-subtle" style={{ marginTop: 20, padding: "10px 14px", fontSize: 11.5, color: "var(--ink-muted)", display: "flex", gap: 8, alignItems: "center" }}>
               <ShieldCheck size={15} style={{ color: "var(--moss)", flexShrink: 0 }} />
-              <span>Authorization is enforced server-side via HMAC-SHA256 tokens and backend role permissions.</span>
+              <span>Your hospital account controls which records and actions you can access.</span>
             </div>
           </div>
 
           {/* Right: Prototype Demo Role Selector */}
-          <div className="glass-panel" style={{ padding: 28 }}>
+          <div className="glass-panel role-directory" style={{ padding: 28 }}>
             <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--ink-muted)", letterSpacing: "0.1em", marginBottom: 8 }}>
-              ROLE CREDENTIAL DIRECTORY (SELECT TO FILL USERNAME)
+              SELECT A ROLE TO FILL YOUR USERNAME
             </div>
             <h2 style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 600 }}>Role-Specific Workspaces</h2>
             <p style={{ margin: "0 0 16px", fontSize: 12.5, color: "var(--ink-secondary)" }}>
-              Each hospital account has its own password (<code>H3_STAFF_PASSWORD_&lt;ROLE&gt;</code>) and opens only the screens authorized for that clinical role.
+              Use the password assigned to your hospital account.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -200,7 +217,8 @@ export const SignInPage: React.FC = () => {
                   type="button"
                   disabled={loading}
                   onClick={() => handleSelectRole(r.username)}
-                  className="glass-subtle"
+                  className="glass-subtle role-card"
+                  aria-pressed={username === r.username}
                   style={{
                     padding: "12px 14px",
                     textAlign: "left",
@@ -214,11 +232,7 @@ export const SignInPage: React.FC = () => {
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                    {r.username === "reviewer" ? (
-                      <UserCheck size={16} style={{ color: "var(--moss)", marginTop: 2, flexShrink: 0 }} />
-                    ) : (
-                      <Stethoscope size={16} style={{ color: "var(--moss)", marginTop: 2, flexShrink: 0 }} />
-                    )}
+                    <r.icon size={18} aria-hidden="true" />
                     <div>
                       <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--soot)" }}>{r.title}</div>
                       <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>{r.subtitle}</div>
