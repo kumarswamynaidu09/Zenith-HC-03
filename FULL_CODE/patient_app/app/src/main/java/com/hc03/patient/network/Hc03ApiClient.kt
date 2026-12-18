@@ -47,8 +47,8 @@ class Hc03ApiClient {
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = method
             instanceFollowRedirects = false
-            connectTimeout = 10_000
-            readTimeout = 20_000
+            connectTimeout = 15_000
+            readTimeout = 60_000
             setRequestProperty("Accept", "application/json")
             if (token != null) {
                 setRequestProperty("Authorization", "Bearer $token")
