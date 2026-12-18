@@ -1,3 +1,4 @@
+import { PatientPreview } from "../components/PatientPreview";
 import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import { PhoneCall as SectionIcon, PhoneOutgoing, ShieldCheck } from "lucide-react";
 import React, { useMemo, useState } from "react";
@@ -531,6 +532,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                       <td>
                         <div className="mono" style={{ fontWeight: 600, fontSize: 13, color: "var(--teal-700)" }}>
                           {r.primary_encounter_id}
+                          <PatientPreview encounterId={r.primary_encounter_id} patientId={r.entity_patient_id} risk={r.calibrated_risk_score} />
                         </div>
                         <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
                           {r.entity_patient_id}

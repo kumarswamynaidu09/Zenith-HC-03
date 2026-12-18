@@ -154,6 +154,7 @@ interface AnatomyFocusViewerProps {
   categoryLabel?: string | null;
   riskScore: number;
   compact?: boolean;
+  previewOnly?: boolean;
 }
 
 export const AnatomyFocusViewer: React.FC<AnatomyFocusViewerProps> = ({
@@ -164,13 +165,14 @@ export const AnatomyFocusViewer: React.FC<AnatomyFocusViewerProps> = ({
   categoryLabel,
   riskScore,
   compact = false,
+  previewOnly = false,
 }) => {
   const primary = useMemo(
     () => resolveAnatomyFocus({ dxCode, department, procedures, categoryCode }),
     [dxCode, department, procedures, categoryCode]
   );
   const gradientId = useId();
-  const [atlasVisible, setAtlasVisible] = useState(true);
+  const [atlasVisible, setAtlasVisible] = useState(!previewOnly);
   const [selection, setSelection] = useState<{ context: string; region: AnatomyRegionId } | null>(null);
   const context = `${dxCode ?? ""}/${department ?? ""}/${procedures ?? ""}/${categoryCode ?? ""}`;
   const selectAtlasRegion = useCallback((region: AnatomyRegionId) => setSelection({ context, region }), [context]);
@@ -204,7 +206,7 @@ export const AnatomyFocusViewer: React.FC<AnatomyFocusViewerProps> = ({
   });
 
   return (
-    <section className={`panel anatomy-focus${compact ? " anatomy-focus--compact" : ""}${atlasVisible ? " anatomy-focus--atlas" : ""}`}>
+    <section className={`panel anatomy-focus${previewOnly ? " anatomy-preview-only" : ""}${compact ? " anatomy-focus--compact" : ""}${atlasVisible ? " anatomy-focus--atlas" : ""}`}>
       <div className="anatomy-focus__view-switch" role="group" aria-label="Anatomy view">
         <button type="button" aria-pressed={atlasVisible} onClick={() => setAtlasVisible(true)}>3D anatomy atlas</button>
         <button type="button" aria-pressed={!atlasVisible} onClick={() => setAtlasVisible(false)}>2D body map</button>
@@ -286,11 +288,11 @@ export const AnatomyFocusViewer: React.FC<AnatomyFocusViewerProps> = ({
             const color = selected ? highlightColor : isPrimary ? severityTone.color : "#718b8b";
             const onLeft = marker.x < 100;
             return (
-              <g key={region.id} className="anatomy-map__marker" role="button" tabIndex={0}
+              <g key={region.id} className="anatomy-map__marker" role={previewOnly ? undefined : "button"} tabIndex={previewOnly ? -1 : 0}
                 aria-label={`Inspect ${region.label}`} aria-pressed={selected}
-                onClick={() => selectRegion(region.id)}
+                onClick={() => { if (!previewOnly) selectRegion(region.id); }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
+                  if (!previewOnly && (event.key === "Enter" || event.key === " ")) {
                     event.preventDefault();
                     selectRegion(region.id);
                   }

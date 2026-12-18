@@ -1,3 +1,4 @@
+import { PatientPreview } from "../components/PatientPreview";
 import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -193,7 +194,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
               {(topPtsQ.data?.items || []).map((pt, idx) => (
                 <tr key={pt.encounter_id} onClick={() => setSelectedEnc(pt.encounter_id)} style={{ cursor: "pointer" }}>
                   <td className="mono" style={{ fontWeight: 600 }}>#{idx + 1}</td>
-                  <td className="mono" style={{ color: "var(--steel)", fontWeight: 600 }}>{pt.encounter_id}</td>
+                  <td className="mono" style={{ color: "var(--steel)", fontWeight: 600 }}>{pt.encounter_id}<PatientPreview encounterId={pt.encounter_id} patientId={pt.patient_id} age={pt.age} sex={pt.sex} diagnosis={pt.primary_dx_norm} department={pt.department} risk={pt.calibrated_risk_score} /></td>
                   <td>
                     <div>{pt.age} yrs, {pt.sex} · {pt.department}</div>
                     <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>Dx {pt.primary_dx_norm}</div>

@@ -1,3 +1,4 @@
+import { PatientPreview } from "../components/PatientPreview";
 import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import { Activity as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
@@ -166,7 +167,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                       const isWorse = it.effective_symptom_trajectory === "worsening" || it.arrival_status === "readmitted_unplanned";
                       return (
                         <tr key={it.encounter_id}>
-                          <td className="mono">{it.encounter_id}</td>
+                          <td className="mono">{it.encounter_id}<PatientPreview encounterId={it.encounter_id} risk={Number(it.calibrated_risk_score || 0)} /></td>
                           <td>
                             <span
                               className={`badge ${
