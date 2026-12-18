@@ -27,18 +27,18 @@ export const FairnessPage: React.FC = () => {
         </span>
       </div>
 
-      <div className="panel" style={{ marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
+      <div className="panel" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <strong style={{ fontSize: 12.5 }}>Subgroup Dimension:</strong>
         {(["age_band", "sex", "payer_type"] as const).map((d) => (
-          <button key={d} type="button" className={`btn btn-sm ${dim === d ? "btn-primary" : ""}`} onClick={() => setDim(d)}>
-            {d}
+          <button key={d} type="button" aria-pressed={dim === d} className={`btn btn-sm ${dim === d ? "btn-primary" : ""}`} onClick={() => setDim(d)}>
+            {d === "age_band" ? "Age band" : d === "payer_type" ? "Payer type" : "Sex"}
           </button>
         ))}
       </div>
 
       <div className="panel" style={{ marginBottom: 14 }}>
         <div className="panel-header">
-          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Labeled Validation Subgroup Metrics ({dim})</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Labeled Validation Subgroup Metrics ({dim.replaceAll("_", " ")})</h2>
         </div>
         <div className="table-wrap">
           <table className="clinical">
@@ -66,8 +66,12 @@ export const FairnessPage: React.FC = () => {
                   <td className="mono">{(v.mean_predicted * 100).toFixed(2)}%</td>
                   <td className="mono">{v.auc_pr?.toFixed(3) ?? "n/a"}</td>
                   <td className="mono">{v.auc_roc?.toFixed(3) ?? "n/a"}</td>
-                  <td className="mono">{v.recall_at_50_pooled != null ? `${(v.recall_at_50_pooled * 100).toFixed(1)}%` : "n/a"}</td>
-                  <td className="mono">{(v.share_of_call_list * 100).toFixed(1)}%</td>
+                  <td className="mono">{v.recall_at_50_pooled != null ? `${(v.recall_at_50_pooled * 100).toFixed(1)}%` : "n/a"}
+                      {v.recall_at_50_pooled != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * v.recall_at_50_pooled}%` }} /></div>}
+                    </td>
+                  <td className="mono">{(v.share_of_call_list * 100).toFixed(1)}%
+                      {v.share_of_call_list != null && <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * v.share_of_call_list}%` }} /></div>}
+                    </td>
                   <td className="mono">{v.ece?.toFixed(4)}</td>
                 </tr>
               ))}
