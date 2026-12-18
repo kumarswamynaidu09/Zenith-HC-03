@@ -142,7 +142,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
               <div className="kpi-value"><CountUp to={d.weekly_outreach_capacity} /></div>
               <div className="kpi-sub">{d.remaining_capacity} open slots remaining</div>
             </div>
-            <CapacityRing selected={d.selected_patient_count} capacity={d.weekly_outreach_capacity} />
+            <CapacityRing compact selected={d.selected_patient_count} capacity={d.weekly_outreach_capacity} />
           </div>
         </SpotlightCard>
       </section>

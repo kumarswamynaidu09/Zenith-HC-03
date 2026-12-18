@@ -14,7 +14,8 @@ export const CapacityRing: React.FC<{
   selected: number;
   capacity: number;
   label?: string;
-}> = ({ selected, capacity, label = "Weekly outreach capacity" }) => {
+  compact?: boolean;
+}> = ({ selected, capacity, label = "Weekly outreach capacity", compact = false }) => {
   const pct = capacity > 0 ? Math.min(1, selected / capacity) : 0;
   const r = 40;
   const circ = 2 * Math.PI * r;
@@ -38,19 +39,19 @@ export const CapacityRing: React.FC<{
           style={{ transition: "stroke-dashoffset 0.55s ease" }}
         />
         <text x="48" y="46" textAnchor="middle" fontSize="18" fontWeight="600" fill="var(--ink)" className="num">
-          {selected}
+          {compact ? Math.round(pct * 100) + "%" : selected}
         </text>
         <text x="48" y="61" textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--mint)">
-          of {capacity}
+          {compact ? "allocated" : "of " + capacity}
         </text>
       </svg>
-      <div>
+      {!compact && <div>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-muted)" }}>{label}</div>
         <div style={{ fontSize: 16, fontWeight: 600, marginTop: 2, color: "var(--soot)" }}>{Math.round(pct * 100)}% allocated</div>
         <div style={{ fontSize: 12.5, color: "var(--ink-secondary)", marginTop: 2 }}>
           {Math.max(0, capacity - selected)} open slots remaining
         </div>
-      </div>
+      </div>}
     </div>
   );
 };
