@@ -1,3 +1,4 @@
+import { SlidersHorizontal as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "../api/client";
@@ -29,7 +30,7 @@ export const ImpactPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek })
   });
 
   return (
-    <div>
+    <div className="workspace-stack">
       <div className="banner banner-warn">
         <span>
           Hypothetical Scenario Arithmetic Only: Estimates are calculated live from calibrated predictions and assumed contact/effectiveness parameters — never observed clinical outcomes.
@@ -38,7 +39,7 @@ export const ImpactPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek })
 
       <div className="panel" style={{ marginBottom: 14 }}>
         <div className="panel-header">
-          <h2 className="panel-title">Scenario Parameters</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Scenario Parameters</h2>
         </div>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
