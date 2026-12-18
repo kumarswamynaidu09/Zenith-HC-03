@@ -84,7 +84,7 @@ export const WorkflowPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div className="workspace-stack">
       <div className="banner banner-info" style={{ marginBottom: 0 }}>
         <Info size={16} style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
@@ -116,7 +116,7 @@ export const WorkflowPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
       </div>
 
       {/* Filter Bar */}
-      <div className="panel" style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+      <div className="panel filter-strip">
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <label style={{ fontSize: 12.5, fontWeight: 600 }}>
             Responsible Role:{" "}
