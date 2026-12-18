@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowDown, ArrowRight, Heart, Sparkle } from "lucide-react";
-import { animate, spring } from "animejs";
+import { ArrowDown, ArrowRight, Heart } from "lucide-react";
+import { PebbleFace, usePebbleBounce } from "./LandingPebble";
 import { gsap } from "gsap";
 
 const pebbles = [
@@ -13,10 +13,10 @@ function reducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
-export function LandingPebbleHero({ onEnter }: { onEnter: () => void }) {
+export function LandingPebbleHero({ onEnter, onSelect }: { onEnter: () => void; onSelect: (index: number) => void }) {
   const hero = useRef<HTMLElement>(null);
   const readout = useRef<HTMLDivElement>(null);
-  const animation = useRef<ReturnType<typeof animate> | null>(null);
+  const bounce = usePebbleBounce();
   const [selected, setSelected] = useState(0);
 
   useEffect(() => {
@@ -35,7 +35,6 @@ export function LandingPebbleHero({ onEnter }: { onEnter: () => void }) {
     });
     return () => { transition.kill(); };
   }, [selected]);
-  useEffect(() => () => { animation.current?.cancel(); }, []);
 
   function look(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || reducedMotion()) return;
@@ -65,7 +64,7 @@ export function LandingPebbleHero({ onEnter }: { onEnter: () => void }) {
           event.currentTarget.style.removeProperty("--gaze-x");
           event.currentTarget.style.removeProperty("--gaze-y");
         }}>
-          <div className="pebble-garden-header"><Sparkle size={17} aria-hidden="true" /> Explore how Lumera helps</div>
+          <span className="pebble-orbit" aria-hidden="true" />
           <div className="pebble-scene" role="group" aria-label="Explore Lumera capabilities">
             <span className="pebble-doodle doodle-star" aria-hidden="true">✦</span>
             <span className="pebble-doodle doodle-plus" aria-hidden="true">✦</span>
@@ -74,20 +73,10 @@ export function LandingPebbleHero({ onEnter }: { onEnter: () => void }) {
               <button key={item.id} className={`garden-pebble pebble-${item.color}`} type="button"
                 aria-pressed={index === selected} aria-controls="pebble-readout" onClick={event => {
                   setSelected(index);
-                  const body = event.currentTarget.querySelector<HTMLElement>(".pebble-body");
-                  if (!body || reducedMotion()) return;
-                  animation.current?.cancel();
-                  animation.current = animate(body, {
-                    scaleX: [1.11, 1], scaleY: [.87, 1], y: [7, 0],
-                    ease: spring({ mass: .7, stiffness: 260, damping: 15 }),
-                  });
+                  onSelect(index);
+                  bounce(event.currentTarget);
                 }}>
-                <span className="pebble-body" aria-hidden="true">
-                  <span className="pebble-face">
-                    <i className="pebble-eye" /><i className="pebble-eye" />
-                    <i className="pebble-smile" />
-                  </span>
-                </span>
+                <PebbleFace color={item.color} />
                 <span className="pebble-name">{item.name}</span>
               </button>
             ))}
@@ -95,6 +84,7 @@ export function LandingPebbleHero({ onEnter }: { onEnter: () => void }) {
           <div className="pebble-readout" ref={readout} id="pebble-readout" aria-live="polite">
             <span className={`pebble-readout-dot tone-${pebbles[selected].color}`} aria-hidden="true" />
             <p>{pebbles[selected].copy}</p>
+            <a href={selected === 2 ? "#platform" : "#intelligence"}>Explore <ArrowDown size={13} /></a>
           </div>
         </div>
       </div>
