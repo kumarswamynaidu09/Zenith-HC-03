@@ -518,3 +518,28 @@ table.clinical tbody tr:hover, table.clinical tr.selected-row { background: var(
   .staff-login .glass-panel { padding: 18px !important; overflow-wrap: anywhere; }
   .staff-login button.glass-subtle { flex-wrap: wrap; gap: 8px; }
 }
+
+/* Dense registry and review layouts share the dashboard rhythm. */
+.workspace-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.workspace-stack > *, .grid-2 > *, .grid-3 > *, .panel-header > * { min-width: 0; }
+.section-icon { color: var(--mint); margin-right: 9px; vertical-align: -.12em; }
+.field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.filter-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 18px; background: var(--glass), var(--surface);
+}
+.filter-strip > div { min-width: 0; }
+.filter-strip :is(input,select), .panel :is(input,select), .btn { max-width: 100%; }
+[data-screen="agent-activity"] :is(.page-body,.page-header) { max-width: 1100px; }
+:is([data-screen="audit"],[data-screen="config"],[data-screen="connected-care"]) :is(.page-body,.page-header) { max-width: 1280px; }
+[data-screen="care-journey"] .journey-rail { margin-bottom: 0; gap: 10px; }
+.journey-step .num { font: 600 26px/1.2 var(--font-display); }
+[data-screen="registration"] .panel label, [data-screen="config"] .panel label { color: var(--secondary); }
+[data-screen="risk-analytics"] input[type=range] { accent-color: var(--mint); }
+[data-screen="audit"] .clinical td { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .field-grid { grid-template-columns: minmax(0,1fr); }
+  .filter-strip > div, .filter-strip .select, .filter-strip .input { width: 100% !important; }
+  .workspace-stack { gap: 14px; }
+  .panel, .glass-panel, .banner { overflow-wrap: anywhere; }
+}
