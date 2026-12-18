@@ -100,6 +100,7 @@ export const WorkflowPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
             <button
               key={st.key}
               type="button"
+              aria-pressed={active}
               className={`journey-step ${active ? "active" : ""}`}
               onClick={() => setStageFilter(active ? "" : st.key)}
             >
