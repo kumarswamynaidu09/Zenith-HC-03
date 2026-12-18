@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import sqlite3
+from contextlib import closing
 import time
 import uuid
 from datetime import datetime, timezone
@@ -28,6 +30,13 @@ from h3_readmission.patient_intelligence import (
     classify_clinical_risk_category,
 )
 from h3_readmission.prioritization import build_operational_weekly_call_list, select_official_top_k_encounters
+
+TRAINING_OUTCOME = """
+    o.observed_readmitted_30d IS NOT NULL
+    AND date(e.discharge_date, '+30 days') <= date('now')
+    AND date(o.recorded_at) >= date(e.discharge_date)
+    AND (o.observed_readmitted_30d = 1 OR date(o.recorded_at) >= date(e.discharge_date, '+30 days'))
+"""
 
 # Operational display categories (NOT clinically validated diagnostic thresholds)
 OPERATIONAL_RISK_BANDS = {
@@ -2308,13 +2317,14 @@ class H3ApplicationService:
         clinical_notes: str,
         actor: str,
         actor_role: str,
-        auto_retrain: bool = True,
     ) -> dict[str, Any]:
         assert self.engine is not None
         ts = datetime.now(timezone.utc).isoformat()
         with self.db._connect() as conn:
             enc = conn.execute(
-                "SELECT encounter_id, entity_patient_id, discharge_week_start FROM encounters_index WHERE encounter_id = ?",
+                """SELECT encounter_id, entity_patient_id, discharge_week_start, discharge_date,
+                          date('now') < date(discharge_date, '+30 days') AS window_open
+                   FROM encounters_index WHERE encounter_id = ?""",
                 (encounter_id,),
             ).fetchone()
             if not enc:
@@ -2324,7 +2334,16 @@ class H3ApplicationService:
                 (encounter_id,),
             ).fetchone()
             outcome_id = existing["outcome_id"] if existing else f"out-{uuid.uuid4().hex[:10]}"
-            effective_readmit = 1 if (observed_readmitted_30d == 1 or arrival_status == "readmitted_unplanned") else observed_readmitted_30d
+            effective_readmit = observed_readmitted_30d
+            if effective_readmit == 0 and arrival_status == "readmitted_unplanned":
+                raise ValueError("An unplanned readmission conflicts with a negative 30-day outcome.")
+            if effective_readmit is None and arrival_status == "readmitted_unplanned":
+                within_window = conn.execute(
+                    "SELECT date('now') BETWEEN date(?) AND date(?, '+30 days')",
+                    (enc["discharge_date"], enc["discharge_date"]),
+                ).fetchone()[0]
+                if within_window:
+                    effective_readmit = 1
             conn.execute(
                 """
                 INSERT INTO post_discharge_outcomes(
@@ -2343,7 +2362,11 @@ class H3ApplicationService:
                     recorded_by = excluded.recorded_by,
                     recorded_role = excluded.recorded_role,
                     recorded_at = excluded.recorded_at,
-                    used_in_shadow_training = 0
+                    used_in_shadow_training = CASE
+                        WHEN post_discharge_outcomes.observed_readmitted_30d IS excluded.observed_readmitted_30d
+                         AND post_discharge_outcomes.used_in_shadow_training = 1 THEN 1
+                        ELSE 0
+                    END
                 """,
                 (
                     outcome_id,
@@ -2376,16 +2399,14 @@ class H3ApplicationService:
             )
             conn.commit()
             saved = dict(conn.execute("SELECT * FROM post_discharge_outcomes WHERE encounter_id = ?", (encounter_id,)).fetchone())
-        if auto_retrain and effective_readmit in (0, 1):
-            try:
-                saved["shadow_retraining"] = self.run_shadow_retraining(
-                    actor=actor,
-                    actor_role=actor_role,
-                    reason=f"Auto continual-learning update after 30d outcome ({encounter_id}: readmitted_30d={effective_readmit})",
-                )
-            except Exception as exc:
-                logging.getLogger(__name__).warning("Auto shadow retraining skipped after outcome %s: %s", encounter_id, exc)
-                saved["shadow_retraining"] = None
+        if effective_readmit is not None:
+            if saved["used_in_shadow_training"]:
+                training_status = "already_included"
+            elif enc["window_open"]:
+                training_status = "needs_confirmation" if effective_readmit == 0 else "awaiting_day_30"
+            else:
+                training_status = "queued"
+            saved["shadow_retraining"] = {"status": training_status}
         return saved
 
     def get_cohort_recovery_pulse(self, week: str | None = None, limit: int = 80) -> dict[str, Any]:
@@ -2476,7 +2497,11 @@ class H3ApplicationService:
             worsening = int(conn.execute("SELECT COUNT(*) FROM post_discharge_outcomes WHERE symptom_trajectory = 'worsening'").fetchone()[0])
             pending = int(
                 conn.execute(
-                    "SELECT COUNT(*) FROM post_discharge_outcomes WHERE observed_readmitted_30d IS NOT NULL AND used_in_shadow_training = 0"
+                    f"""
+                    SELECT COUNT(*) FROM post_discharge_outcomes o
+                    JOIN encounters_index e ON e.encounter_id = o.encounter_id
+                    WHERE {TRAINING_OUTCOME} AND o.used_in_shadow_training = 0
+                    """
                 ).fetchone()[0]
             )
             runs = [
@@ -2494,6 +2519,19 @@ class H3ApplicationService:
             "runs": runs,
         }
 
+    def train_due_outcomes(self) -> None:
+        with self.db._connect() as conn:
+            pending = conn.execute(
+                f"""
+                SELECT 1 FROM post_discharge_outcomes o
+                JOIN encounters_index e ON e.encounter_id = o.encounter_id
+                WHERE {TRAINING_OUTCOME} AND o.used_in_shadow_training = 0
+                LIMIT 1
+                """
+            ).fetchone()
+        if pending:
+            self.run_shadow_retraining(actor="outcome-worker", actor_role="system", pending_only=True)
+
     def run_shadow_retraining(
         self,
         *,
@@ -2501,7 +2539,38 @@ class H3ApplicationService:
         actor_role: str,
         max_base_rows: int = 1200,
         plus_one_weight: float = 3.0,
-        reason: str = "Shadow retrain with +1 outcomes",
+        reason: str = "Shadow retrain with mature +1 outcomes",
+        pending_only: bool = False,
+    ) -> dict[str, Any]:
+        # Lock a separate SQLite file so fitting never holds a write lock on clinical records.
+        lock_path = self.db_path.with_name(f"{self.db_path.name}.training-lock")
+        with closing(sqlite3.connect(lock_path, timeout=0)) as lock:
+            try:
+                lock.execute("BEGIN EXCLUSIVE")
+            except sqlite3.OperationalError as exc:
+                if "locked" in str(exc).lower():
+                    if pending_only:
+                        return {"status": "already_running"}
+                    raise ConflictError("A shadow training run is already in progress.") from exc
+                raise
+            return self._fit_shadow_candidate(
+                actor=actor,
+                actor_role=actor_role,
+                max_base_rows=max_base_rows,
+                plus_one_weight=plus_one_weight,
+                reason=reason,
+                pending_only=pending_only,
+            )
+
+    def _fit_shadow_candidate(
+        self,
+        *,
+        actor: str,
+        actor_role: str,
+        max_base_rows: int = 1200,
+        plus_one_weight: float = 3.0,
+        reason: str,
+        pending_only: bool,
     ) -> dict[str, Any]:
         assert self.engine is not None
         if not self.paths.train_csv.exists() or not self.paths.train_labels_csv.exists():
@@ -2511,24 +2580,26 @@ class H3ApplicationService:
             plus_rows = [
                 dict(r)
                 for r in conn.execute(
-                    """
+                    f"""
                     SELECT o.*, e.record_json, ore.raw_row_json
                     FROM post_discharge_outcomes o
                     JOIN encounters_index e ON e.encounter_id = o.encounter_id
                     LEFT JOIN onboarded_raw_encounters ore ON ore.encounter_id = o.encounter_id
-                    WHERE o.observed_readmitted_30d IS NOT NULL
+                    WHERE {TRAINING_OUTCOME}
                     ORDER BY o.recorded_at ASC
                     """
                 ).fetchall()
             ]
 
+        if pending_only and not any(not row["used_in_shadow_training"] for row in plus_rows):
+            return {"status": "up_to_date"}
         if not plus_rows:
-            raise ValueError("Record at least one +1 post-discharge outcome (readmitted 0/1) before running shadow retraining.")
+            raise ValueError("Shadow training requires at least one labeled encounter whose 30-day window has closed.")
 
         import joblib
         from catboost import CatBoostClassifier
         from sklearn.metrics import brier_score_loss, roc_auc_score
-        from sklearn.model_selection import train_test_split
+        from sklearn.model_selection import GroupShuffleSplit
 
         raw_train = pd.read_csv(self.paths.train_csv, dtype={"encounter_id": str, "patient_id": str})
         if "unplanned_30d" not in raw_train.columns:
@@ -2549,6 +2620,7 @@ class H3ApplicationService:
 
         plus_raw_records: list[dict[str, Any]] = []
         plus_targets: list[int] = []
+        trained_rows: list[dict[str, Any]] = []
         for r in plus_rows:
             raw_obj: dict[str, Any] | None = None
             if r.get("raw_row_json"):
@@ -2558,9 +2630,12 @@ class H3ApplicationService:
             if raw_obj is None:
                 continue
             raw_obj["unplanned_30d"] = int(r["observed_readmitted_30d"])
+            trained_rows.append(r)
             plus_raw_records.append(raw_obj)
             plus_targets.append(int(r["observed_readmitted_30d"]))
 
+        if pending_only and not any(not row["used_in_shadow_training"] for row in trained_rows):
+            return {"status": "waiting_for_usable_features"}
         if not plus_raw_records:
             raise ValueError("Unable to resolve raw feature rows for recorded +1 outcomes.")
 
@@ -2581,9 +2656,18 @@ class H3ApplicationService:
         y_all = np.array(base_targets + plus_targets, dtype=int)
         weights = np.array([1.0] * len(base_targets) + [float(plus_one_weight)] * len(plus_targets), dtype=float)
 
-        X_tr, X_val, y_tr, y_val, w_tr, _ = train_test_split(
-            X_all, y_all, weights, test_size=0.2, random_state=42, stratify=y_all if len(np.unique(y_all)) > 1 else None
-        )
+        # Keep all confirmed new labels in fitting. Evaluate on separate historical patient groups.
+        plus_ids = {str(row.get("patient_id")) for row in plus_raw_records}
+        base_ids = merged_base["patient_id"].astype(str).reset_index(drop=True)
+        available = np.flatnonzero(~base_ids.isin(plus_ids).to_numpy())
+        split = GroupShuffleSplit(n_splits=1, test_size=.2, random_state=42)
+        _, validation = next(split.split(available, groups=base_ids.iloc[available]))
+        val_idx = available[validation]
+        validation_patients = set(base_ids.iloc[val_idx])
+        base_fit = np.flatnonzero(~base_ids.isin(validation_patients).to_numpy())
+        train_idx = np.concatenate((base_fit, np.arange(len(base_targets), len(y_all))))
+        X_tr, X_val = X_all.iloc[train_idx], X_all.iloc[val_idx]
+        y_tr, y_val, w_tr = y_all[train_idx], y_all[val_idx], weights[train_idx]
         cat_idx = [X_all.columns.get_loc(c) for c in comp_wrapper.cat_cols]
         shadow_cb = CatBoostClassifier(
             iterations=180,
@@ -2592,13 +2676,15 @@ class H3ApplicationService:
             l2_leaf_reg=10.0,
             random_seed=42,
             verbose=0,
+            thread_count=2,
+            allow_writing_files=False,
         )
         shadow_cb.fit(X_tr, y_tr, cat_features=cat_idx, sample_weight=w_tr)
-        val_probs = shadow_cb.predict_proba(X_val)[:, 1]
+        val_probs = shadow_cb.predict_proba(X_val, thread_count=2)[:, 1]
         auc = round(float(roc_auc_score(y_val, val_probs)), 4) if len(np.unique(y_val)) > 1 else None
         brier = round(float(brier_score_loss(y_val, val_probs)), 4)
 
-        shadow_dir = self.paths.full_code_root / "data" / "shadow_models"
+        shadow_dir = self.db_path.parent / "shadow_models"
         shadow_dir.mkdir(parents=True, exist_ok=True)
         run_id = f"shadow-{uuid.uuid4().hex[:10]}"
         ts = datetime.now(timezone.utc).isoformat()
@@ -2608,7 +2694,7 @@ class H3ApplicationService:
                 "run_id": run_id,
                 "created_at": ts,
                 "base_version": self.engine.version,
-                "n_base_rows": len(base_targets),
+                "n_base_rows": len(base_fit),
                 "n_plus_one_rows": len(plus_targets),
                 "plus_one_weight": plus_one_weight,
                 "shadow_auc_roc": auc,
@@ -2632,7 +2718,7 @@ class H3ApplicationService:
                     run_id,
                     ts,
                     actor,
-                    len(base_targets),
+                    len(base_fit),
                     len(plus_targets),
                     n_readmit_plus,
                     auc,
@@ -2641,11 +2727,10 @@ class H3ApplicationService:
                     reason,
                 ),
             )
-            conn.execute(
-                "UPDATE post_discharge_outcomes SET used_in_shadow_training = 1 WHERE encounter_id IN ({})".format(
-                    ",".join("?" for _ in plus_rows)
-                ),
-                [r["encounter_id"] for r in plus_rows],
+            conn.executemany(
+                """UPDATE post_discharge_outcomes SET used_in_shadow_training = 1
+                   WHERE encounter_id = ? AND recorded_at = ? AND observed_readmitted_30d = ?""",
+                [(r["encounter_id"], r["recorded_at"], r["observed_readmitted_30d"]) for r in trained_rows],
             )
             self.db.append_audit(
                 actor,
@@ -2655,7 +2740,7 @@ class H3ApplicationService:
                 run_id,
                 self.engine.version,
                 run_id,
-                f"Trained shadow candidate on {len(base_targets)} base + {len(plus_targets)} (+1) rows (readmitted={n_readmit_plus}); frozen {self.engine.version} preserved.",
+                f"Trained shadow candidate on {len(base_fit)} base + {len(plus_targets)} (+1) rows (readmitted={n_readmit_plus}); frozen {self.engine.version} preserved.",
                 str(self.cfg.get("version", "1.0.0")),
                 self.engine.version,
                 conn=conn,
@@ -2667,7 +2752,7 @@ class H3ApplicationService:
             "created_at": ts,
             "frozen_production_model": self.engine.version,
             "frozen_production_intact": True,
-            "n_base_rows": len(base_targets),
+            "n_base_rows": len(base_fit),
             "n_plus_one_rows": len(plus_targets),
             "n_plus_one_readmitted": n_readmit_plus,
             "plus_one_weight": plus_one_weight,

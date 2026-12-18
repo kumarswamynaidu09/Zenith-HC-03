@@ -25,6 +25,7 @@ export const ConfigPage: React.FC = () => {
   const shadowQ = useQuery({
     queryKey: ["shadow-status"],
     queryFn: () => apiRequest<any>("/api/v1/model/shadow-status"),
+    refetchInterval: 10_000,
   });
 
   const shadowMut = useMutation({
@@ -154,7 +155,7 @@ export const ConfigPage: React.FC = () => {
           <div>
             <h2 className="panel-title">Post-Prediction (+1 Outcomes) Shadow Retraining</h2>
             <div className="panel-sub">
-              Incorporates labeled post-discharge +1 readmission outcomes into a separate next-cohort candidate model while preserving frozen {shadowQ.data?.frozen_production_model || "h3_prod_v1.1.0"}.
+              Confirmed 30-day outcomes are picked up automatically. Candidate metrics use a separate patient holdout. Staff predictions continue to use {shadowQ.data?.frozen_production_model || "h3_prod_v1.1.0"}.
             </div>
           </div>
           {hasPermission("config:write") && (
@@ -179,7 +180,7 @@ export const ConfigPage: React.FC = () => {
             Pending New +1 Rows: {shadowQ.data?.pending_plus_one_for_retrain ?? 0}
           </span>
           <span className="badge badge-ok mono">
-            Frozen Production Intact: {shadowQ.data?.frozen_production_intact ? "YES" : "YES"}
+            Frozen Production Intact: {shadowQ.data ? (shadowQ.data.frozen_production_intact ? "YES" : "NO") : "—"}
           </span>
         </div>
         {(shadowQ.data?.runs || []).length > 0 && (

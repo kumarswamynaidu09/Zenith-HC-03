@@ -1,6 +1,6 @@
+import { WorkspaceHelp } from "./WorkspaceHelp";
 import { LiquidInterface } from "./reactbits/LiquidInterface";
 import React, { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -77,7 +77,6 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  const reducedMotion = useReducedMotion();
   const nav = React.useRef<HTMLElement>(null);
   React.useEffect(() => {
     const link = nav.current?.querySelector<HTMLElement>(".active");
@@ -209,8 +208,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
-                          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 285, damping: 20, mass: .8 }} />}
+                        {isActive && <span className="nav-highlight" />}
                         <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
                         {!collapsed && <span>{item.label}</span>}
                       </>
@@ -351,6 +349,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         <main className="page-body page-enter">{children}</main>
+        {!user?.offlineMode && <WorkspaceHelp />}
       </div>
     </div>
   );

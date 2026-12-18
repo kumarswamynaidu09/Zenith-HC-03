@@ -198,9 +198,11 @@ def test_p1_p2_p3_call_tiering_ai_notes_and_demographic_neutrality(tmp_path: Pat
         assert sc_f["agent_result"]["proposal"]["recommended_action"] == sc_m["agent_result"]["proposal"]["recommended_action"]
 
 
-def test_surgical_risk_categorization_post_outcomes_and_shadow_retrain(tmp_path: Path) -> None:
-    """Verify Operation/Surgical vs Mild/Febrile discrimination, +1 tracking, and non-destructive shadow retraining."""
+def test_surgical_risk_categorization_post_outcomes_and_shadow_retrain(tmp_path: Path, monkeypatch) -> None:
+    """Verify surgical risk categorization, outcome tracking and background/manual shadow training."""
+    monkeypatch.setenv("H3_OUTCOME_TRAINING_INTERVAL_SECONDS", "1")
     import hashlib
+    import time
 
     from h3_readmission.config import get_paths
 
@@ -295,17 +297,36 @@ def test_surgical_risk_categorization_post_outcomes_and_shadow_retrain(tmp_path:
         assert ok_surg.status_code == 200, ok_surg.text
 
         ok_fever = client.post(
-            "/api/v1/outcomes/IPD-FEVER-01",
+            "/api/v1/outcomes",
             headers=nurse_hdr,
-            json={
+            json={"outcomes": [{
+                "encounter_id": "IPD-FEVER-01",
                 "arrival_status": "completed_home",
                 "reporting_status": "manual_checkin",
                 "symptom_trajectory": "improving",
                 "observed_readmitted_30d": 0,
                 "clinical_notes": "Afebrile and recovered",
-            },
+            }]},
         )
         assert ok_fever.status_code == 200, ok_fever.text
+        assert ok_fever.json()["results"][0]["training"]["status"] == "queued"
+
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            state = client.get("/api/v1/model/shadow-status", headers=admin_hdr).json()
+            if state["runs"] and state["runs"][0]["n_plus_one_rows"] == 2:
+                assert state["pending_plus_one_for_retrain"] == 0
+                break
+            time.sleep(.25)
+        else:
+            raise AssertionError("The background worker did not train on both confirmed outcomes.")
+
+        assert client.post("/api/v1/help/chat", json={"question": "How do I upload a PDF?"}).status_code == 401
+        answer = client.post("/api/v1/help/chat", headers=nurse_hdr, json={"question": "How do I upload a PDF?"})
+        assert answer.status_code == 200
+        assert answer.json()["sources"][0]["id"] == "intake"
+        unknown = client.post("/api/v1/help/chat", headers=nurse_hdr, json={"question": "What is the capital of France?"})
+        assert unknown.json()["sources"] == []
 
         pulse = client.get("/api/v1/monitoring/cohort-pulse?week=2025-12-01", headers=nurse_hdr).json()
         assert pulse["worsening_count"] >= 1

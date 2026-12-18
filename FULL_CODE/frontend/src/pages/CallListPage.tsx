@@ -153,13 +153,14 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
       });
     },
     onSuccess: (res: any) => {
-      if (res?.shadow_retraining?.run_id) {
-        pushToast(
-          `Outcome recorded & model retrained (+1 rows: ${res.shadow_retraining.n_plus_one_rows}, AUC ${res.shadow_retraining.shadow_auc_roc ?? "—"}).`,
-          "ok"
-        );
+      if (res?.shadow_retraining?.status === "queued") {
+        pushToast("Outcome saved. Confirmed labels enter background training after the 30-day window.", "ok");
+      } else if (res?.shadow_retraining?.status === "needs_confirmation") {
+        pushToast("Outcome saved. Confirm no readmission once the 30-day window has closed.", "ok");
+      } else if (res?.shadow_retraining?.status === "awaiting_day_30") {
+        pushToast("Outcome saved. Training will pick it up when the 30-day window closes.", "ok");
       } else {
-        pushToast("Call discussion review & follow-up status saved.", "ok");
+        pushToast("Outcome saved.", "ok");
       }
       setSpokenSummary("");
       setOutcome30d("pending");
@@ -730,7 +731,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                       <option value="1">Unplanned 30-Day Readmission Occurred (Readmitted = 1)</option>
                     </select>
                     <span style={{ fontSize: 11, color: "var(--ink-muted)" }}>
-                      Recording a completed 30-day outcome (0 or 1) automatically triggers +1 shadow retraining while preserving frozen h3_prod_v1.1.0.
+                      Confirmed labels enter background shadow training once the 30-day window has closed. Confirm negative outcomes after day 30.
                     </span>
                   </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>
