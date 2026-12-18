@@ -445,9 +445,9 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
       <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <div>
-            <h3 className="panel-title">Intelligent Medical PDF Intake &amp; Batch Extraction</h3>
+            <h3 className="panel-title">Review discharge documents</h3>
             <p className="panel-sub" style={{ margin: 0 }}>
-              Upload discharge summaries, pathology lab sheets, surgical notes, or prescriptions (1 patient or multi-patient batch). Extracted strictly via <code>pdfplumber</code> + <code>pypdf</code> with full page provenance.
+              Upload synthetic discharge summaries, lab sheets, surgical notes or prescriptions. Verify the extracted fields against each source page before confirming.
             </p>
           </div>
           {readyDraftsForBatch.length >= 1 && (
@@ -481,7 +481,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
         >
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
             <Calendar size={14} style={{ color: "var(--teal-700)" }} />
-            <span style={{ fontWeight: 600 }}>1. Target Discharge Date (Call List Week):</span>
+            <span style={{ fontWeight: 600 }}>Target discharge date</span>
             <input
               type="date"
               className="input mono"
@@ -497,7 +497,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               checked={assignToSelectedDate}
               onChange={(e) => setAssignToSelectedDate(e.target.checked)}
             />
-            <span>Route all confirmed PDF patients directly to this date&apos;s Call List (uncheck to keep each PDF&apos;s own date)</span>
+            <span>Use this date for all confirmed records. Clear to keep each PDF’s discharge date.</span>
           </label>
         </div>
 

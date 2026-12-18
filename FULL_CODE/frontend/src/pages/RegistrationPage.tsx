@@ -1,4 +1,3 @@
-import { ClipboardPlus as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -295,13 +294,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
     <div className="workspace-stack">
       {/* Workspace Header + Sub-Tabs */}
       <div className="section-navigation">
-        <div>
-          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Patient Registration, Document Intake & Enrollment</h2>
-          <p className="panel-sub">
-            Onboard discharge encounters via multi-document PDF intake, manual entry, or CSV batch, then issue Android enrollment codes.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div role="group" aria-label="Patient Registration, Document Intake & Enrollment">
           {[
             { id: "pdf", label: "PDF Intake", icon: FileText },
             { id: "manual", label: "Manual & Search", icon: UserPlus },
