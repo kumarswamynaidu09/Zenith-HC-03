@@ -1,3 +1,4 @@
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -96,7 +97,8 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
 
   return (
     <div className="workspace-stack">
-      <section className="outreach" aria-label="Weekly Outreach Allocation">
+      <section className="outreach living-outreach" aria-label="Weekly Outreach Allocation">
+        <div className="outreach-ripples" aria-hidden="true"><i /><i /><i /></div>
         <div>
           <div className="outreach-label"><PhoneCall size={15} /> Weekly Outreach Allocation</div>
           <h2>{d.selected_patient_count} {d.selected_patient_count === 1 ? "patient" : "patients"} selected for outreach</h2>
@@ -129,10 +131,13 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
 
         <SpotlightCard className="kpi-card">
           <div className="kpi-label"><HeartPulse size={17} aria-hidden="true" />Average Predicted Risk</div>
-          <div className="kpi-value">
-            <CountUp to={avgRiskPct} decimals={1} suffix="%" />
+          <div className="overview-risk">
+            <div>
+              <div className="kpi-value"><CountUp to={avgRiskPct} decimals={1} suffix="%" /></div>
+              <div className="kpi-sub">Calibrated weekly mean</div>
+            </div>
+            <LiquidGauge value={avgRiskPct / 100} size={60} showValue={false} ambient tone="var(--warn)" />
           </div>
-          <div className="kpi-sub">Calibrated weekly mean</div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">

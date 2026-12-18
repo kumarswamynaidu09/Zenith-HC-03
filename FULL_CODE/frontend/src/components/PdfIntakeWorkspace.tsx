@@ -534,7 +534,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
           </div>
         )}
 
-        <label className="pdf-target" style={{ cursor: extractMut.isPending ? "wait" : "pointer" }}>
+        <label className={`pdf-target ${extractMut.isPending ? "is-processing" : ""}`} style={{ cursor: extractMut.isPending ? "wait" : "pointer" }}>
           <Upload size={24} aria-hidden="true" />
           <div style={{ fontSize: 13.5, fontWeight: 600 }}>
             {extractMut.isPending

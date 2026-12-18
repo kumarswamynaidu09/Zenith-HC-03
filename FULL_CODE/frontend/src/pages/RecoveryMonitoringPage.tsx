@@ -1,3 +1,4 @@
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import { Activity as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -179,7 +180,13 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                               {cat?.category_label || it.department}
                             </span>
                           </td>
-                          <td className="mono">{(Number(it.calibrated_risk_score || 0) * 100).toFixed(1)}%</td>
+                          <td className="mono">
+                            <span className="liquid-reading">
+                              <LiquidGauge value={Number(it.calibrated_risk_score || 0)} size={32} showValue={false}
+                                tone={isWorse ? "var(--danger)" : "var(--chart-blue)"} />
+                              {(Number(it.calibrated_risk_score || 0) * 100).toFixed(1)}%
+                            </span>
+                          </td>
                           <td className="status-label">{(it.arrival_status || "expected_followup").replaceAll("_", " ")}</td>
                           <td className="status-label">{it.effective_reporting_status?.replaceAll("_", " ")}</td>
                           <td>

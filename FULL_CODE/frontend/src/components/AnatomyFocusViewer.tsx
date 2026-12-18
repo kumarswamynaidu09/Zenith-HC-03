@@ -1,3 +1,4 @@
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useCallback, useId, useMemo, useState } from "react";
 import { AnatomyAtlasFrame } from "./AnatomyAtlasFrame";
 import "./AnatomyFocusViewer.css";
@@ -317,7 +318,7 @@ export const AnatomyFocusViewer: React.FC<AnatomyFocusViewerProps> = ({
         <div className="anatomy-focus__eyebrow"><span className="anatomy-focus__dot" style={{ background: highlightColor }} />{isPrimaryView ? "Primary clinical focus" : "Region reference"}</div>
         <h3>{active.organTitle}</h3>
         <div className="anatomy-focus__risk" style={{ borderColor: `${severityTone.color}35`, color: severityTone.color }}>
-          <div><span>30-day readmission risk</span><strong>{riskPercent.toFixed(1)}<small>%</small></strong></div>
+          <div><LiquidGauge value={riskPercent / 100} size={46} tone={severityTone.color} ambient showValue={false} /><span>30-day readmission risk</span><strong>{riskPercent.toFixed(1)}<small>%</small></strong></div>
           <span className="anatomy-focus__priority">{severityTone.label}</span>
           <div className="anatomy-focus__risk-track"><span style={{ width: `${riskPercent}%`, background: severityTone.color }} /></div>
         </div>

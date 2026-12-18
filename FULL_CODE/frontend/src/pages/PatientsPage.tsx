@@ -1,3 +1,4 @@
+import { LiquidGauge } from "../components/reactbits/LiquidGauge";
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Upload, RotateCcw } from "lucide-react";
@@ -155,7 +156,8 @@ export const PatientsPage: React.FC<{ selectedWeek: string; embedded?: boolean }
                     <td>{p.department}</td>
                     <td className="mono">{p.primary_dx_norm}</td>
                     <td>
-                      <span className={`badge ${p.calibrated_risk_score >= 0.2 ? "badge-danger" : p.calibrated_risk_score >= 0.1 ? "badge-warn" : "badge-ok"}`}>
+                      <span className={`liquid-reading badge ${p.calibrated_risk_score >= 0.2 ? "badge-danger" : p.calibrated_risk_score >= 0.1 ? "badge-warn" : "badge-ok"}`}>
+                        <LiquidGauge value={p.calibrated_risk_score} size={30} showValue={false} tone="currentColor" />
                         {(p.calibrated_risk_score * 100).toFixed(1)}%
                       </span>
                     </td>
