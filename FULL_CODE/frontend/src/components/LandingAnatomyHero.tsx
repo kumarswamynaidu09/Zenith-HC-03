@@ -22,6 +22,16 @@ export function LandingAnatomyHero({ onEnter }: { onEnter: () => void }) {
     if (!stage.current || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
+        // The atlas creates its own context. Probe first so a disabled or
+        // unsupported renderer goes straight to the public anatomy map.
+        try {
+          const canvas = document.createElement("canvas");
+          const context = canvas.getContext("webgl2");
+          setFallback(!context);
+          context?.getExtension("WEBGL_lose_context")?.loseContext();
+        } catch {
+          setFallback(true);
+        }
         setStart(true);
         observer.disconnect();
       }

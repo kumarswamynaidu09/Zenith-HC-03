@@ -67,8 +67,6 @@ function loadLandingAtlas() {
     .replace("info:`#087d80`", "info:`#7ef2dd`")
     .replace("intensity:1.4,color:`#ffebd6`", "intensity:2.25,color:`#69e8d9`")
     .replace('label:"Clinical region"', 'label:yj.find(item => item.id === partId)?.displayName || "Clinical region"')
-    .replace('fallback:$.jsx(`p`,{children:`WebGL 2 is required to display anatomy.`})',
-      'fallback:$.jsx(function AtlasFallback(){O.useEffect(()=>{window.parent.postMessage({type:"lumera-atlas-unavailable"},"*")},[]);return null},{})')
     .replace("</head>", `<style>
       html,body,#root,#root main,.av{background:#081619!important;color:#c8ede6}
       .av-stage{background:radial-gradient(ellipse at 50% 73%,#1d5752 0%,#123337 24%,#08171d 65%,#071215 100%)!important}
@@ -114,7 +112,6 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== "null") return;
       if (event.data?.type === "lumera-atlas-ready") sendFocus();
-      if (landing && event.data?.type === "lumera-atlas-unavailable") onFallback();
       if (event.data?.type !== "lumera-atlas-part" || typeof event.data.partId !== "string") return;
       const part = event.data.partId;
       const region = (Object.keys(atlasParts) as AnatomyRegionId[]).find((id) => atlasParts[id].includes(part));
@@ -124,7 +121,7 @@ export function AnatomyAtlasFrame({ primary, onSelect, onFallback, preview = fal
     window.addEventListener("message", receive);
     sendFocus();
     return () => window.removeEventListener("message", receive);
-  }, [primary, onSelect, onFallback, landing]);
+  }, [primary, onSelect]);
 
   return (
     <div className={`anatomy-atlas ${landing ? "anatomy-atlas--landing" : preview ? "anatomy-atlas--preview" : ""}`}>

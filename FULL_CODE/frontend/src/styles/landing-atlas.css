@@ -94,7 +94,7 @@
 .hero-atlas-viewport .anatomy-atlas__caption { color:#a2c2bf; background:#0b1a1f; border-color:#274740; font-size:10px; padding:7px 10px; }
 .hero-atlas-viewport .anatomy-atlas__caption a { color:#b4e6d7; }
 .hero-atlas-viewport .anatomy-preview-only.panel { padding:13px; background:#0c2427; }
-.hero-atlas-viewport .anatomy-preview-only .anatomy-map { max-width:none; }
+.hero-atlas-viewport .anatomy-preview-only .anatomy-map { max-width:400px; margin:auto; }
 .hero-atlas-viewport .anatomy-preview-only svg { max-height:480px; }
 .hero-atlas-scan,.hero-atlas-corner { pointer-events:none; z-index:2; position:absolute; }
 .hero-atlas-scan { left:2%; right:2%; height:1px; top:10%; opacity:0; background:linear-gradient(90deg,transparent,#98ffe3ab,transparent); box-shadow:0 0 18px #76ffe298; }
