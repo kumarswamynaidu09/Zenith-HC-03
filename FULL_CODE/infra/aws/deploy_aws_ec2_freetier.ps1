@@ -7,7 +7,9 @@ param(
     [ValidateSet("t2.micro", "t3.micro", "t3.small")]
     [string]$InstanceType = "t2.micro",
     [ValidateSet("true", "false")]
-    [string]$EnableCloudFront = "false"
+    [string]$EnableCloudFront = "false",
+    [string]$DatabaseUrl = $env:H3_DATABASE_URL,
+    [string]$GroqApiKey = $env:GROQ_API_KEY
 )
 
 $ErrorActionPreference = "Stop"
@@ -69,6 +71,16 @@ Remove-Item -Path (Join-Path $stageDir "FULL_CODE\reports\redesign_screenshots")
 & tar -czf $tarPath -C $stageDir .
 if ($LASTEXITCODE -ne 0) { throw "Failed creating tar.gz bundle." }
 
+$paramOverrides = @(
+    "VpcId=$VpcId",
+    "SubnetId=$SubnetId",
+    "InstanceType=$InstanceType",
+    "EnableCloudFront=$EnableCloudFront",
+    "DeployArchiveKey=artifacts/hc03-deploy-bundle.tar.gz"
+)
+if ($DatabaseUrl) { $paramOverrides += "DatabaseUrl=$DatabaseUrl" }
+if ($GroqApiKey) { $paramOverrides += "GroqApiKey=$GroqApiKey" }
+
 Write-Host "==> Deploying/updating CloudFormation stack ($StackName, $InstanceType)..." -ForegroundColor Cyan
 & aws cloudformation deploy `
     --profile $AwsProfile `
@@ -76,7 +88,7 @@ Write-Host "==> Deploying/updating CloudFormation stack ($StackName, $InstanceTy
     --stack-name $StackName `
     --template-file $TemplatePath `
     --capabilities CAPABILITY_IAM `
-    --parameter-overrides "VpcId=$VpcId" "SubnetId=$SubnetId" "InstanceType=$InstanceType" "EnableCloudFront=$EnableCloudFront" "DeployArchiveKey=artifacts/hc03-deploy-bundle.tar.gz"
+    --parameter-overrides $paramOverrides
 if ($LASTEXITCODE -ne 0) { throw "CloudFormation deploy failed." }
 
 $outputsJson = & aws cloudformation describe-stacks --profile $AwsProfile --region $Region --stack-name $StackName --query "Stacks[0].Outputs" --output json | ConvertFrom-Json

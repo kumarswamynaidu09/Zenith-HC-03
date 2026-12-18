@@ -100,7 +100,11 @@ Use a synthetic discharge and issue the invitation on this backend. Enroll the a
 
 ## Functional demonstration
 
-1. Sign in as coordinator, add a synthetic discharge, preview a CSV or Excel import, review the mapping and errors, then open the patient’s risk drivers.
+1. **Adaptive PDF Intake & Batch Verification (Registration Officer):**
+   - Generate or use the synthetic demonstration PDFs under `FULL_CODE/demo_pdfs/demo/` (`01_cardiac_discharge_summary.pdf`, `02a_diabetic_summary_rx.pdf` + `02b_diabetic_lab_sheet.pdf`, `03_orthopedic_surgery_multipage.pdf`) or re-generate via `.\.venv\Scripts\python.exe FULL_CODE\scripts\generate_synthetic_medical_pdfs.py`.
+   - Open **Registration → PDF Intake**, upload 1 or multiple PDFs (`extract-batch`), visually inspect the source PDF side-by-side against the disease-aware categorized profile (Cardiac, Diabetic, Orthopedic Surgery, Multi-Condition), resolve any flagged conflicts/missing fields, and click **Confirm Verified Record & Run CatBoost h3_prod_v1.1.0**.
+   - Extraction benchmark (`FULL_CODE/scripts/evaluate_pdf_extraction.py` -> `FULL_CODE/reports/pdf_extraction_benchmark.json`): `98.92%` exact-match field accuracy across 9 synthetic held-out multi-layout cases (`100%` precision, `0` incorrectly accepted values, `100%` non-fabrication rate on missing fields, `9/9` patient grouping). Limitations: scanned image PDFs require system `tesseract` + `pytesseract` (otherwise flagged as no-text-layer for manual entry), and unstructured date-with-comma phrasing inside mid-sentence prose can require manual completion.
+2. Sign in as coordinator, add a synthetic discharge, preview a CSV or Excel import, review the mapping and errors, then open the patient’s risk drivers.
 2. Generate the 50-slot weekly list, inspect staffing and deferred tasks, and export the call list. Sign in as reviewer to approve the list or a recovery proposal. Open fairness and scenario impact to show evidence and assumptions.
 3. Issue an invitation and publish a patient care plan. Submit an Android check-in offline and reconnect. Show the sent state, staff callback status updates and recovery reports.
 4. Load a named synthetic recovery scenario, adjust staff availability and rerun planning. Compare the new proposed action and the original discharge score. [Walkthrough](FULL_CODE/docs/JURY_10_STEP_DEMO_SCRIPT.md).

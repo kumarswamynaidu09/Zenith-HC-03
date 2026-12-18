@@ -1238,25 +1238,59 @@ class H3ApplicationService:
             out.append(d)
         return out
 
-    def extract_pdf_draft(
+    def _pdf_tmp_dir(self) -> Path:
+        root = (self.db_path.parent / "pdf_tmp").resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        return root
+
+    def _safe_blob_path(self, document_id: str) -> Path:
+        if not document_id or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for ch in document_id):
+            raise ValueError("Invalid document identifier.")
+        tmp_dir = self._pdf_tmp_dir()
+        target = (tmp_dir / f"{document_id}.pdf").resolve()
+        if not target.is_relative_to(tmp_dir):
+            raise ValueError("Invalid document storage path.")
+        return target
+
+    def _purge_draft_blobs(self, documents: list[dict[str, Any]]) -> None:
+        for doc in documents:
+            doc_id = str(doc.get("document_id") or "")
+            if not doc_id:
+                continue
+            try:
+                p = self._safe_blob_path(doc_id)
+                if p.is_file():
+                    p.unlink()
+            except Exception:
+                pass
+
+    def _persist_pdf_draft(
         self,
-        files: list[tuple[str, bytes, str]],
+        draft: dict[str, Any],
         *,
+        batch_id: str | None = None,
         patient_id: str | None = None,
-        encounter_id: str | None = None,
         actor: str = "system",
         actor_role: str = "registration_officer",
     ) -> dict[str, Any]:
-        from h3_readmission.pdf_ingestion import parse_pdf_documents_to_draft
-
         assert self.engine is not None
-        draft = parse_pdf_documents_to_draft(
-            files,
-            patient_id_hint=patient_id,
-            encounter_id_hint=encounter_id,
-            existing_encounter_ids=self._existing_encounter_ids(),
-            normalizer=self.engine.normalizer,
-        )
+        raw_blobs: dict[str, bytes] = draft.pop("_raw_blobs", {})
+        for doc_id, raw_bytes in raw_blobs.items():
+            try:
+                self._safe_blob_path(doc_id).write_bytes(raw_bytes)
+            except Exception:
+                pass
+
+        extras = {
+            "field_statuses": draft.get("field_statuses", {}),
+            "ambiguous_identities": draft.get("ambiguous_identities", []),
+            "requires_identity_resolution": bool(draft.get("requires_identity_resolution", False)),
+            "is_duplicate_encounter": bool(draft.get("is_duplicate_encounter", False)),
+            "missing_important_fields": draft.get("missing_important_fields", []),
+            "categorized_sections": draft.get("categorized_sections", []),
+            "adaptive_profile": draft.get("adaptive_profile", {}),
+            "clinical_details": draft.get("clinical_details", {}),
+        }
         ts = datetime.now(timezone.utc).isoformat()
         with self.db._connect() as conn:
             for d in draft["documents"]:
@@ -1277,19 +1311,21 @@ class H3ApplicationService:
             conn.execute(
                 """
                 INSERT INTO document_extractions(
-                    draft_id, encounter_id, entity_patient_id, status, extracted_fields_json,
+                    draft_id, batch_id, encounter_id, entity_patient_id, status, extracted_fields_json,
                     field_provenance_json, conflicts_json, missing_mandatory_json,
-                    missing_optional_json, validation_json, created_by, created_at
-                ) VALUES (?, NULL, NULL, 'pending_confirmation', ?, ?, ?, ?, ?, ?, ?, ?)
+                    missing_optional_json, validation_json, extras_json, created_by, created_at
+                ) VALUES (?, ?, NULL, NULL, 'pending_confirmation', ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     draft["draft_id"],
+                    batch_id,
                     json.dumps(draft["extracted_fields"]),
                     json.dumps(draft["field_provenance"]),
                     json.dumps(draft["conflicts"]),
                     json.dumps(draft["missing_mandatory_fields"]),
                     json.dumps(draft["missing_optional_fields"]),
                     json.dumps(draft["validation"]),
+                    json.dumps(extras),
                     actor,
                     ts,
                 ),
@@ -1310,6 +1346,50 @@ class H3ApplicationService:
             conn.commit()
         return draft
 
+    def extract_pdf_draft(
+        self,
+        files: list[tuple[str, bytes, str]],
+        *,
+        patient_id: str | None = None,
+        encounter_id: str | None = None,
+        actor: str = "system",
+        actor_role: str = "registration_officer",
+    ) -> dict[str, Any]:
+        from h3_readmission.pdf_ingestion import parse_pdf_documents_to_draft
+
+        assert self.engine is not None
+        draft = parse_pdf_documents_to_draft(
+            files,
+            patient_id_hint=patient_id,
+            encounter_id_hint=encounter_id,
+            existing_encounter_ids=self._existing_encounter_ids(),
+            normalizer=self.engine.normalizer,
+        )
+        return self._persist_pdf_draft(draft, patient_id=patient_id, actor=actor, actor_role=actor_role)
+
+    def extract_pdf_batch(
+        self,
+        files: list[tuple[str, bytes, str]],
+        *,
+        actor: str = "system",
+        actor_role: str = "registration_officer",
+    ) -> dict[str, Any]:
+        from h3_readmission.pdf_ingestion import parse_pdf_batch_to_drafts
+
+        assert self.engine is not None
+        batch_res = parse_pdf_batch_to_drafts(
+            files,
+            existing_encounter_ids=self._existing_encounter_ids(),
+            normalizer=self.engine.normalizer,
+        )
+        batch_id = batch_res["batch_id"]
+        persisted_drafts = [
+            self._persist_pdf_draft(d, batch_id=batch_id, actor=actor, actor_role=actor_role)
+            for d in batch_res["drafts"]
+        ]
+        batch_res["drafts"] = persisted_drafts
+        return batch_res
+
     def get_pdf_draft(self, draft_id: str) -> dict[str, Any]:
         with self.db._connect() as conn:
             ext = conn.execute("SELECT * FROM document_extractions WHERE draft_id = ?", (draft_id,)).fetchone()
@@ -1325,23 +1405,66 @@ class H3ApplicationService:
             dd["warnings"] = json.loads(dd.pop("warnings_json") or "[]")
             dd["has_text_layer"] = bool(dd["has_text_layer"])
             doc_items.append(dd)
+        extras = json.loads(ext["extras_json"] or "{}") if "extras_json" in ext.keys() else {}
         return {
             "draft_id": ext["draft_id"],
+            "batch_id": ext["batch_id"] if "batch_id" in ext.keys() else None,
             "status": ext["status"],
             "encounter_id": ext["encounter_id"],
             "entity_patient_id": ext["entity_patient_id"],
             "documents": doc_items,
             "extracted_fields": json.loads(ext["extracted_fields_json"] or "{}"),
             "field_provenance": json.loads(ext["field_provenance_json"] or "{}"),
+            "field_statuses": extras.get("field_statuses", {}),
             "conflicts": json.loads(ext["conflicts_json"] or "[]"),
+            "ambiguous_identities": extras.get("ambiguous_identities", []),
+            "requires_identity_resolution": bool(extras.get("requires_identity_resolution", False)),
+            "is_duplicate_encounter": bool(extras.get("is_duplicate_encounter", False)),
             "missing_mandatory_fields": json.loads(ext["missing_mandatory_json"] or "[]"),
+            "missing_important_fields": extras.get("missing_important_fields", []),
             "missing_optional_fields": json.loads(ext["missing_optional_json"] or "[]"),
+            "categorized_sections": extras.get("categorized_sections", []),
+            "adaptive_profile": extras.get("adaptive_profile", {}),
+            "clinical_details": extras.get("clinical_details", {}),
             "validation": json.loads(ext["validation_json"] or "{}"),
             "created_by": ext["created_by"],
             "created_at": ext["created_at"],
             "confirmed_by": ext["confirmed_by"],
             "confirmed_at": ext["confirmed_at"],
         }
+
+    def get_pdf_document_bytes(self, draft_id: str, document_id: str) -> tuple[bytes, str]:
+        draft = self.get_pdf_draft(draft_id)
+        doc = next((d for d in draft["documents"] if d["document_id"] == document_id), None)
+        if not doc:
+            raise KeyError(f"Document '{document_id}' not found in draft '{draft_id}'.")
+        p = self._safe_blob_path(document_id)
+        if not p.is_file():
+            raise KeyError(f"Temporary preview for '{doc['filename']}' was purged after confirmation or cleanup.")
+        return p.read_bytes(), str(doc["filename"])
+
+    def delete_pdf_document_preview(self, draft_id: str, document_id: str, actor: str, actor_role: str) -> dict[str, Any]:
+        draft = self.get_pdf_draft(draft_id)
+        doc = next((d for d in draft["documents"] if d["document_id"] == document_id), None)
+        if not doc:
+            raise KeyError(f"Document '{document_id}' not found in draft '{draft_id}'.")
+        self._purge_draft_blobs([doc])
+        with self.db._connect() as conn:
+            self.db.append_audit(
+                actor=actor,
+                actor_role=actor_role,
+                action="PDF_DOCUMENT_PREVIEW_PURGED",
+                target_type="uploaded_document",
+                target_id=document_id,
+                previous_state=draft["status"],
+                updated_state="preview_purged",
+                reason=f"Purged temporary PDF binary for {doc['filename']}",
+                config_version=str(self.cfg.get("version", "1.0.0")),
+                model_version=self.engine.version if self.engine else "h3_prod_v1.1.0",
+                conn=conn,
+            )
+            conn.commit()
+        return {"status": "purged", "draft_id": draft_id, "document_id": document_id}
 
     def confirm_pdf_draft(
         self,
@@ -1350,10 +1473,11 @@ class H3ApplicationService:
         confirm: bool,
         fields: dict[str, Any],
         resolved_conflicts: dict[str, Any],
-        enroll_for_recovery: bool,
-        note: str,
-        actor: str,
-        actor_role: str,
+        resolve_ambiguous_identity: bool = False,
+        enroll_for_recovery: bool = False,
+        note: str = "",
+        actor: str = "system",
+        actor_role: str = "registration_officer",
     ) -> dict[str, Any]:
         if not confirm:
             raise ValueError("Explicit staff confirmation (confirm=true) is required before persistence.")
@@ -1361,6 +1485,8 @@ class H3ApplicationService:
         draft = self.get_pdf_draft(draft_id)
         if draft["status"] == "confirmed":
             raise ConflictError(f"PDF draft '{draft_id}' has already been confirmed.")
+        if draft.get("requires_identity_resolution") and not resolve_ambiguous_identity:
+            raise ValueError("Multiple patient/encounter IDs were detected in uploaded documents; explicitly confirm patient identity before proceeding.")
 
         merged_fields = dict(fields)
         for k, v in resolved_conflicts.items():
@@ -1370,6 +1496,21 @@ class H3ApplicationService:
         unresolved = [c["field"] for c in draft["conflicts"] if c["field"] not in resolved_conflicts]
         if unresolved:
             raise ValueError(f"Explicitly resolve extracted document conflicts in resolved_conflicts before confirmation: {unresolved}")
+
+        # Audit any manual edits made during review
+        orig_extracted = draft.get("extracted_fields", {})
+        manual_edits: list[dict[str, Any]] = []
+        for k, new_val in merged_fields.items():
+            if k == "enroll_for_recovery":
+                continue
+            old_val = orig_extracted.get(k)
+            old_str = "" if old_val is None else str(old_val).strip()
+            new_str = "" if new_val is None else str(new_val).strip()
+            if not new_str or old_str == new_str:
+                continue
+            if isinstance(old_val, (int, float)) and isinstance(new_val, (int, float)) and abs(float(old_val) - float(new_val)) < 1e-6:
+                continue
+            manual_edits.append({"field": k, "extracted": old_val, "confirmed": new_val})
 
         merged_fields["enroll_for_recovery"] = enroll_for_recovery
         onboarded = self.register_single_patient(merged_fields, actor=actor, actor_role=actor_role)
@@ -1409,6 +1550,20 @@ class H3ApplicationService:
                 """,
                 (enc_id, ent_id, json.dumps(merged_fields), note, actor, ts, draft_id),
             )
+            if manual_edits:
+                self.db.append_audit(
+                    actor=actor,
+                    actor_role=actor_role,
+                    action="PDF_MANUAL_CORRECTIONS_RECORDED",
+                    target_type="document_draft",
+                    target_id=draft_id,
+                    previous_state="extracted",
+                    updated_state=f"corrected:{len(manual_edits)}",
+                    reason=json.dumps(manual_edits)[:480],
+                    config_version=str(self.cfg.get("version", "1.0.0")),
+                    model_version=self.engine.version,
+                    conn=conn,
+                )
             self.db.append_audit(
                 actor=actor,
                 actor_role=actor_role,
@@ -1424,10 +1579,69 @@ class H3ApplicationService:
             )
             conn.commit()
 
+        # Purge temporary uploaded PDF binary after confirmation while retaining extracted evidence/audit
+        self._purge_draft_blobs(draft["documents"])
+
         onboarded["source_pathway"] = "pdf_document_import"
         onboarded["draft_id"] = draft_id
         onboarded["linked_documents"] = [d["document_id"] for d in draft["documents"]]
+        onboarded["manual_corrections"] = manual_edits
         return onboarded
+
+    def confirm_pdf_batch(
+        self,
+        *,
+        items: list[dict[str, Any]],
+        actor: str,
+        actor_role: str,
+    ) -> dict[str, Any]:
+        succeeded: list[dict[str, Any]] = []
+        failed: list[dict[str, Any]] = []
+        for item in items:
+            did = str(item.get("draft_id", ""))
+            try:
+                res = self.confirm_pdf_draft(
+                    draft_id=did,
+                    confirm=bool(item.get("confirm", False)),
+                    fields=dict(item.get("fields", {})),
+                    resolved_conflicts=dict(item.get("resolved_conflicts", {})),
+                    resolve_ambiguous_identity=bool(item.get("resolve_ambiguous_identity", False)),
+                    enroll_for_recovery=bool(item.get("enroll_for_recovery", False)),
+                    note=str(item.get("note", "")),
+                    actor=actor,
+                    actor_role=actor_role,
+                )
+                succeeded.append(res)
+            except Exception as exc:
+                failed.append({"draft_id": did, "error": str(exc)})
+        return {
+            "confirmed_count": len(succeeded),
+            "failed_count": len(failed),
+            "succeeded": succeeded,
+            "failed": failed,
+        }
+
+    def export_pdf_draft_structured(self, draft_id: str) -> tuple[dict[str, Any], str]:
+        import csv as _csv
+        import io as _io
+
+        from h3_readmission.engine import REQUIRED_INPUT_COLS
+
+        draft = self.get_pdf_draft(draft_id)
+        src = dict(draft["extracted_fields"])
+        row = {col: src.get(col) for col in REQUIRED_INPUT_COLS}
+        buf = _io.StringIO()
+        writer = _csv.DictWriter(buf, fieldnames=REQUIRED_INPUT_COLS)
+        writer.writeheader()
+        writer.writerow({k: ("" if v is None else v) for k, v in row.items()})
+        return {
+            "draft_id": draft_id,
+            "status": draft["status"],
+            "model_input_schema_columns": REQUIRED_INPUT_COLS,
+            "structured_record": row,
+            "categorized_sections": draft.get("categorized_sections", []),
+            "adaptive_profile": draft.get("adaptive_profile", {}),
+        }, buf.getvalue()
 
     def export_onboarded_json(
         self,

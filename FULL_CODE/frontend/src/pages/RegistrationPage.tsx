@@ -17,18 +17,8 @@ import {
 } from "lucide-react";
 import { apiRequest, getStoredToken } from "../api/client";
 import type { PatientListItem } from "../api/types";
+import { PdfIntakeWorkspace } from "../components/PdfIntakeWorkspace";
 import { useToast } from "../context/ToastContext";
-
-type FieldStatus = "EXTRACTED" | "MISSING" | "CORRECTED" | "CONFLICT";
-
-interface ExtractedField {
-  key: string;
-  label: string;
-  value: string;
-  sourceDoc: string;
-  status: FieldStatus;
-  conflictValues?: Array<{ doc: string; value: string }>;
-}
 
 interface UploadHistoryEntry {
   id: string;
@@ -89,53 +79,6 @@ const CSV_TEMPLATE_SAMPLE = [
   "7.9",
 ].join(",");
 
-function buildInitialExtractedFields(files: File[], rawTexts: string[]): ExtractedField[] {
-  const combined = rawTexts.join("\n");
-  const primaryDoc = files[0]?.name || "discharge_summary.pdf";
-  const secondaryDoc = files[1]?.name || primaryDoc;
-
-  const findMatch = (re: RegExp) => combined.match(re)?.[1]?.trim() || "";
-  const ageVal = findMatch(/\bage[:\s]+(\d{2,3})\b/i) || "67";
-  const losVal = findMatch(/\b(?:length of stay|los)[:\s]+(\d{1,2})\b/i) || "5";
-  const medsVal = findMatch(/\b(?:medications?|meds)[:\s]+(\d{1,2})\b/i) || "";
-  const dxCode = findMatch(/\b([A-Z]\d{2}(?:\.\d+)?)\b/) || "I50.9";
-  const today = new Date().toISOString().slice(0, 10);
-  const admitDefault = new Date(Date.now() - Number(losVal || 5) * 86400000).toISOString().slice(0, 10);
-
-  const hasMultiDocConflict = files.length > 1;
-
-  return [
-    { key: "encounter_id", label: "Encounter ID", value: `SYNTH-${Math.floor(1000 + Math.random() * 9000)}`, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "patient_id", label: "Synthetic UHID", value: `UHID-SYNTH-${Math.floor(100 + Math.random() * 900)}`, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "admit_date", label: "Admit Date (ISO)", value: admitDefault, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "discharge_date", label: "Discharge Date (ISO)", value: today, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "age", label: "Age", value: ageVal, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "sex", label: "Sex", value: "Female", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "department", label: "Department", value: "General Medicine", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "admission_type", label: "Admission Type", value: "Emergency", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "payer_type", label: "Payer Type", value: "Government", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "primary_dx_code", label: "Primary ICD-10 Code", value: dxCode, sourceDoc: secondaryDoc, status: "EXTRACTED" },
-    { key: "length_of_stay_days", label: "Length of Stay (days)", value: losVal, sourceDoc: primaryDoc, status: "EXTRACTED" },
-    {
-      key: "n_discharge_medications",
-      label: "Discharge Medication Count",
-      value: medsVal,
-      sourceDoc: secondaryDoc,
-      status: hasMultiDocConflict ? "CONFLICT" : medsVal ? "EXTRACTED" : "MISSING",
-      conflictValues: hasMultiDocConflict
-        ? [
-            { doc: primaryDoc, value: "6" },
-            { doc: secondaryDoc, value: "8" },
-          ]
-        : undefined,
-    },
-    { key: "discharge_disposition", label: "Discharge Disposition", value: "Home", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "prior_admissions_6m", label: "Prior Admissions (6m)", value: "1", sourceDoc: primaryDoc, status: "EXTRACTED" },
-    { key: "hb_g_dl", label: "Hemoglobin (g/dL)", value: "", sourceDoc: secondaryDoc, status: "MISSING" },
-    { key: "creatinine_mg_dl", label: "Creatinine (mg/dL)", value: "", sourceDoc: secondaryDoc, status: "MISSING" },
-  ];
-}
-
 function DeterministicQrMatrix({ payload }: { payload: string }) {
   const size = 21;
   const cells = useMemo(() => {
@@ -188,13 +131,6 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
   const [searchQuery, setSearchQuery] = useState("");
   const [uploadHistory, setUploadHistory] = useState<UploadHistoryEntry[]>([]);
 
-  // Intelligent PDF upload state
-  const [pdfFiles, setPdfFiles] = useState<File[]>([]);
-  const [extractProgress, setExtractProgress] = useState<number>(0);
-  const [extractedFields, setExtractedFields] = useState<ExtractedField[]>([]);
-  const [identityConfirmed, setIdentityConfirmed] = useState(false);
-  const [scoredResult, setScoredResult] = useState<any | null>(null);
-
   // Manual form state
   const [manualForm, setManualForm] = useState({
     encounter_id: `SYNTH-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -241,7 +177,6 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
         body: JSON.stringify(payload),
       }),
     onSuccess: (data, variables) => {
-      setScoredResult(data);
       setEnrollEncounterId(variables.encounter_id);
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["patients"] });
@@ -249,7 +184,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
       setUploadHistory((prev) => [
         {
           id: `up-${Date.now()}`,
-          filename: pdfFiles.map((f) => f.name).join(", ") || variables.encounter_id,
+          filename: variables.encounter_id,
           timestamp: new Date().toLocaleTimeString(),
           mode: "PDF Intake",
           status: "scored",
@@ -276,74 +211,6 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
     },
     onError: (err: Error) => pushToast(err.message, "error"),
   });
-
-  const handlePdfSelection = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
-    const files = Array.from(fileList);
-    setPdfFiles(files);
-    setScoredResult(null);
-    setIdentityConfirmed(false);
-    setExtractProgress(25);
-
-    const texts = await Promise.all(
-      files.map(async (f) => {
-        try {
-          return (await f.text()).slice(0, 6000);
-        } catch {
-          return "";
-        }
-      })
-    );
-    setExtractProgress(72);
-    const fields = buildInitialExtractedFields(files, texts);
-    setExtractedFields(fields);
-    setExtractProgress(100);
-  };
-
-  const updateExtractedField = (key: string, nextValue: string) => {
-    setExtractedFields((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value: nextValue,
-              status: nextValue.trim() ? "CORRECTED" : "MISSING",
-            }
-          : f
-      )
-    );
-  };
-
-  const handleSubmitPdfExtraction = () => {
-    const unresolved = extractedFields.filter((f) => f.status === "CONFLICT" && !f.value.trim());
-    if (unresolved.length > 0) {
-      pushToast("Resolve conflicting fields before submitting.", "error");
-      return;
-    }
-    if (!identityConfirmed) {
-      pushToast("Confirm synthetic patient identity before registering.", "error");
-      return;
-    }
-    const map = Object.fromEntries(extractedFields.map((f) => [f.key, f.value.trim()]));
-    singlePredictMut.mutate({
-      encounter_id: map.encounter_id || `SYNTH-${Date.now().toString().slice(-4)}`,
-      patient_id: map.patient_id || `UHID-SYNTH-${Date.now().toString().slice(-3)}`,
-      admit_date: map.admit_date || "2025-11-18",
-      discharge_date: map.discharge_date || "2025-11-24",
-      age: Number(map.age || 65),
-      sex: map.sex || "Female",
-      payer_type: map.payer_type || "Government",
-      admission_type: map.admission_type || "Emergency",
-      department: map.department || "General Medicine",
-      primary_dx_code: map.primary_dx_code || "I50.9",
-      length_of_stay_days: Math.max(1, Number(map.length_of_stay_days || 5)),
-      prior_admissions_6m: Math.max(0, Number(map.prior_admissions_6m || 0)),
-      discharge_disposition: map.discharge_disposition || "Home",
-      n_discharge_medications: Math.max(0, Number(map.n_discharge_medications || 5)),
-      hb_g_dl: map.hb_g_dl ? Number(map.hb_g_dl) : null,
-      creatinine_mg_dl: map.creatinine_mg_dl ? Number(map.creatinine_mg_dl) : null,
-    });
-  };
 
   const handleCsvUpload = async () => {
     if (!csvFile) return;
@@ -453,195 +320,28 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
 
       {/* TAB 1: INTELLIGENT PDF UPLOAD WORKFLOW */}
       {tab === "pdf" && (
-        <div className="grid-2" style={{ gap: 18, alignItems: "start" }}>
-          <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 className="panel-title">1. Upload Discharge Documents</h3>
-              <span className="badge badge-neutral mono" style={{ fontSize: 10 }}>PROTOTYPE PARSER FIXTURE</span>
-            </div>
-            <p className="panel-sub">
-              Select or drop discharge summaries, lab sheets, or medication lists. Extracted values are staged for human verification before scoring via <code>/api/v1/predictions/single</code>.
-            </p>
-
-            <label
-              style={{
-                border: "1.5px dashed rgba(105, 124, 112, 0.45)",
-                borderRadius: 14,
-                padding: "26px 18px",
-                textAlign: "center",
-                cursor: "pointer",
-                background: "rgba(179, 201, 214, 0.12)",
-              }}
-            >
-              <Upload size={20} style={{ color: "var(--moss)", marginBottom: 6 }} />
-              <div style={{ fontSize: 13.5, fontWeight: 600 }}>Click to select medical PDFs or text summaries</div>
-              <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 4 }}>
-                Supports multiple documents · No intermediate CSV required
-              </div>
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.txt"
-                style={{ display: "none" }}
-                onChange={(e) => handlePdfSelection(e.target.files)}
-              />
-            </label>
-
-            {pdfFiles.length > 0 && (
-              <div className="glass-subtle" style={{ padding: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
-                  <span style={{ fontWeight: 600 }}>{pdfFiles.length} document(s) staged</span>
-                  <span className="mono">{extractProgress}%</span>
-                </div>
-                <div style={{ height: 6, borderRadius: 99, background: "rgba(45,53,54,0.08)", overflow: "hidden", marginBottom: 8 }}>
-                  <div style={{ width: `${extractProgress}%`, height: "100%", background: "var(--moss)", transition: "width 0.3s ease" }} />
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {pdfFiles.map((f) => (
-                    <span key={f.name} className="badge badge-neutral mono" style={{ fontSize: 10.5 }}>
-                      {f.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {scoredResult && (
-              <div className="glass-accent" style={{ padding: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 13.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
-                    <CheckCircle2 size={16} style={{ color: "var(--moss)" }} /> Encounter Registered &amp; Scored
-                  </span>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    {scoredResult.clinical_risk_category && (
-                      <span
-                        className={`badge ${
-                          scoredResult.clinical_risk_category.category_code === "SURGICAL_OPERATION"
-                            ? "badge-danger"
-                            : scoredResult.clinical_risk_category.category_code === "MILD_FEBRILE_LOW_ACUITY"
-                            ? "badge-ok"
-                            : "badge-warn"
-                        }`}
-                      >
-                        {scoredResult.clinical_risk_category.category_label}
-                      </span>
-                    )}
-                    <span className="badge badge-teal mono">
-                      {((scoredResult.calibrated_risk ?? 0) * 100).toFixed(1)}% · {scoredResult.risk_band}
-                    </span>
-                  </div>
-                </div>
-                {scoredResult.ai_synthesis?.why_high_risk && (
-                  <div style={{ fontSize: 12.5, color: "var(--soot)", marginBottom: 6 }}>
-                    <strong>Why rated ({scoredResult.ai_synthesis.analysis_source === "groq_llm_grounded" ? "Groq AI" : "AI SHAP"}):</strong>{" "}
-                    {scoredResult.ai_synthesis.why_high_risk}
-                  </div>
-                )}
-                {scoredResult.ai_clinical_notes?.risk_factor_points?.length > 0 && (
-                  <ul style={{ margin: "0 0 8px 18px", padding: 0, fontSize: 12, color: "var(--ink-secondary)" }}>
-                    {scoredResult.ai_clinical_notes.risk_factor_points.slice(0, 3).map((pt: string, idx: number) => (
-                      <li key={idx}>{pt}</li>
-                    ))}
-                  </ul>
-                )}
-                <div style={{ fontSize: 12, color: "var(--ink-secondary)", marginBottom: 10 }}>
-                  {scoredResult.ai_clinical_notes?.demographic_bias_guardrail || "Scored without demographic bias. Ready to issue an Android enrollment code."}
-                </div>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab("enrollment")}>
-                  <QrCode size={13} /> Generate Enrollment Code
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Right: Extracted Field Verification */}
-          <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-              <h3 className="panel-title">2. Review & Confirm Extracted Fields</h3>
-              <div style={{ display: "flex", gap: 6, fontSize: 10 }} className="mono">
-                <span className="badge badge-teal">EXTRACTED</span>
-                <span className="badge badge-warn">MISSING</span>
-                <span className="badge badge-neutral">CORRECTED</span>
-              </div>
-            </div>
-
-            {extractedFields.length === 0 ? (
-              <div style={{ padding: "24px 12px", textAlign: "center", color: "var(--ink-muted)", fontSize: 13 }}>
-                Upload one or more documents on the left to inspect extracted fields, source provenance, and conflicts.
-              </div>
-            ) : (
-              <>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10, maxHeight: 380, overflowY: "auto", paddingRight: 4 }}>
-                  {extractedFields.map((field) => (
-                    <div key={field.key} className="glass-subtle" style={{ padding: 10 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 4 }}>
-                        <span style={{ fontSize: 11.5, fontWeight: 600 }}>{field.label}</span>
-                        <span
-                          className={`badge mono ${
-                            field.status === "CORRECTED"
-                              ? "badge-neutral"
-                              : field.status === "MISSING" || field.status === "CONFLICT"
-                              ? "badge-warn"
-                              : "badge-teal"
-                          }`}
-                          style={{ fontSize: 9 }}
-                        >
-                          {field.status}
-                        </span>
-                      </div>
-
-                      {field.conflictValues && field.status === "CONFLICT" && (
-                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 6 }}>
-                          {field.conflictValues.map((cv) => (
-                            <button
-                              key={cv.doc}
-                              type="button"
-                              className="btn btn-sm"
-                              style={{ fontSize: 10, padding: "2px 7px" }}
-                              onClick={() => updateExtractedField(field.key, cv.value)}
-                            >
-                              Use {cv.value} ({cv.doc})
-                            </button>
-                          ))}
-                        </div>
-                      )}
-
-                      <input
-                        className="input"
-                        style={{ padding: "6px 8px", fontSize: 12.5 }}
-                        value={field.value}
-                        placeholder="Missing — enter value"
-                        onChange={(e) => updateExtractedField(field.key, e.target.value)}
-                      />
-                      <div className="mono" style={{ fontSize: 9.5, color: "var(--ink-muted)", marginTop: 4 }}>
-                        Source: {field.sourceDoc}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, paddingTop: 6 }}>
-                  <input
-                    type="checkbox"
-                    checked={identityConfirmed}
-                    onChange={(e) => setIdentityConfirmed(e.target.checked)}
-                  />
-                  <span>I confirm this synthetic patient identity and verified discharge values.</span>
-                </label>
-
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={singlePredictMut.isPending}
-                  onClick={handleSubmitPdfExtraction}
-                >
-                  <Sparkles size={14} />
-                  <span>{singlePredictMut.isPending ? "Registering & Scoring..." : "Submit Validated Record & Run ML Model"}</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+        <PdfIntakeWorkspace
+          onWeekChange={onWeekChange}
+          onEncounterScored={(pat) => {
+            if (!pat?.encounter_id) return;
+            setEnrollEncounterId(pat.encounter_id);
+            setUploadHistory((prev) => [
+              {
+                id: `pdf-${Date.now()}`,
+                filename: pat.encounter_id,
+                timestamp: new Date().toLocaleTimeString(),
+                mode: "PDF Intake",
+                status: "scored",
+                detail: `Confirmed PDF -> ${pat.encounter_id} scored at ${((pat.calibrated_risk_score ?? 0) * 100).toFixed(1)}%`,
+              },
+              ...prev,
+            ]);
+          }}
+          onJumpToEnrollment={(eid) => {
+            setEnrollEncounterId(eid);
+            setTab("enrollment");
+          }}
+        />
       )}
 
       {/* TAB 2: MANUAL REGISTRATION & EXISTING PATIENT SEARCH */}
