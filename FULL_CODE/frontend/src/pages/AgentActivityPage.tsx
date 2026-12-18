@@ -1,3 +1,4 @@
+import { ClipboardCheck as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Bot, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
@@ -54,10 +55,10 @@ export const AgentActivityPage: React.FC = () => {
   const canApprove = hasPermission("intervention:approve");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="workspace-stack">
       <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h2 className="panel-title">Clinical Reviewer &amp; Agentic Care Proposals</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Clinical Reviewer &amp; Agentic Care Proposals</h2>
           <p className="panel-sub">
             Review care-coordination proposals, inspect rationale and staff workload, and record human approval or rejection.
           </p>
