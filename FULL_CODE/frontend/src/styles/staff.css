@@ -198,3 +198,72 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
   .outreach .outreach-actions .btn { padding: 10px 12px; font-size: 12px; }
   .overview-charts { gap: 14px; }
 }
+
+/* Authentication */
+.staff-login { background: linear-gradient(160deg,#e7f6ef,#fbfcfa 48%,#dbeee9); }
+.staff-login .login-crowd { opacity: .45; }
+.staff-login .credentials { background: white; overflow: hidden; position: relative; }
+.staff-login .credentials::after {
+  content: ""; display: block; margin: 20px -28px -28px; height: 165px;
+  background: #0c4548 url(/outreach.svg) right bottom / cover no-repeat;
+}
+.staff-login .credentials h1 { max-width: 370px; }
+.staff-login .credentials .btn.btn-primary { background: #0b594e; border-color: #0b594e; }
+.staff-login .role-directory { background: #ffffffeb; }
+.staff-login .role-card { background: white; }
+.staff-login .role-card:is(:hover,[aria-pressed=true]) { background: #e7f6ef; border-color: #43846d !important; }
+.staff-login .role-card svg { flex-shrink: 0; color: #136957; }
+.staff-login .role-card .badge { background: transparent; border: 0; font-family: var(--font-sans); color: #136957; padding: 0; }
+.staff-login .role-card > div > svg { width: 32px; height: 32px; padding: 7px; background: #e7f6ef; border-radius: 10px; }
+@media(max-width:960px) {
+  .staff-login .login-content { max-width: 590px !important; }
+  .staff-login .credentials::after { height: 95px; }
+}
+@media(max-width:580px) {
+  .staff-login .credentials::after { margin: 18px -18px -18px; }
+  .staff-login .role-card .badge { margin-left: 42px; }
+}
+
+/* Intake, coordination and clinical review */
+.section-navigation { display: grid; gap: 12px; }
+.section-navigation .panel-title { font-size: 16px; }
+.section-navigation .panel-sub { margin-bottom: 0; }
+.section-navigation > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.app-shell .section-navigation .btn { background: var(--surface); min-height: 40px; }
+.app-shell .section-navigation .btn[aria-pressed=true] { background: var(--selected); color: var(--mint); border-color: var(--accent-border); }
+.pdf-target {
+  position: relative; display: block; border: 1.5px dashed var(--accent-border); border-radius: 16px;
+  padding: 34px 18px; text-align: center; background: var(--accent-soft); transition: background .2s;
+}
+.pdf-target > svg, .empty-workspace > svg {
+  display: block; width: 52px; height: 52px; padding: 13px; margin: 0 auto 15px;
+  color: var(--mint); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--depth);
+}
+.pdf-target:hover { background: var(--selected); }
+.pdf-target:focus-within { outline: 2px solid var(--mint); outline-offset: 2px; }
+.pdf-target .pdf-input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: inherit; }
+.app-shell .empty-workspace { padding: 44px 20px; text-align: center; }
+.empty-workspace .panel-sub { max-width: 52ch; margin: auto; }
+.empty-workspace > svg { background: var(--selected); }
+.priority-tiers .kpi-card { border-top: 3px solid var(--chart-blue); }
+.priority-tiers .kpi-card:first-child { border-top-color: var(--danger); }
+.priority-tiers .kpi-card:nth-child(2) { border-top-color: var(--warn); }
+.priority-tiers .kpi-card:nth-child(3) { border-top-color: var(--mint); }
+.app-shell .status-label { font-size: 12px; text-transform: capitalize; }
+.app-shell .clinical td.mono { white-space: nowrap; font-size: 12px; }
+.app-shell .clinical .badge { letter-spacing: 0; }
+.app-shell .clinical tr[style*="pointer"]:hover { background: var(--selected); }
+body:has(.app-shell) .modal-center { scroll-padding-top: 100px; }
+body:has(.app-shell) .modal-center > :first-child {
+  position: sticky; top: -27px; z-index: 5; margin: -27px -27px 0; padding: 22px 27px 16px;
+  gap: 10px; overflow-wrap: anywhere;
+}
+body:has(.app-shell) .modal-center h2 { font-family: var(--font-display); letter-spacing: -.03em; }
+body:has(.app-shell) .modal-center > :first-child .btn { flex-shrink: 0; }
+@media(max-width:760px) {
+  .app-shell .clinical :is(th,td) { padding: 12px; }
+  body:has(.app-shell) .modal-center > :first-child { top: -14px; margin: -14px -14px 0; padding: 14px; }
+  .app-shell .section-navigation > div:last-child .btn { flex: 1 1 140px; }
+  .app-shell .section-navigation > div:last-child .btn svg { flex-shrink: 0; }
+  .app-shell .glass-subtle label:has(input[type=date]) { flex-wrap: wrap; }
+}
