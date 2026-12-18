@@ -1,3 +1,4 @@
+import { Activity as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, CheckCircle2, Play, RefreshCw, ShieldAlert, Watch } from "lucide-react";
@@ -60,10 +61,10 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
   const queueItems: any[] = queueQ.data?.items ?? queueQ.data?.queue ?? [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="workspace-stack">
       <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h2 className="panel-title">Post-Discharge Recovery Monitoring</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Post-Discharge Recovery Monitoring</h2>
           <p className="panel-sub">
             Enrolled patient telemetry, Fire-Boltt FB BSW052 device sync state, and recovery priority queue.
           </p>
@@ -261,7 +262,7 @@ export const RecoveryMonitoringPage: React.FC<{ selectedWeek: string }> = ({ sel
                 </div>
 
                 {activePatient.latest_telemetry ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(140px,100%), 1fr))", gap: 8 }}>
                     <div className="glass-subtle" style={{ padding: 10 }}>
                       <div className="mono" style={{ fontSize: 10, color: "var(--ink-muted)" }}>HEART RATE</div>
                       <div style={{ fontSize: 18, fontWeight: 600 }}>{activePatient.latest_telemetry.heart_rate_bpm ?? "—"} bpm</div>
