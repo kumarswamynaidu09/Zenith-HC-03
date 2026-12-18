@@ -494,3 +494,27 @@ table.clinical tbody tr:hover, table.clinical tr.selected-row { background: var(
   .landing .glass-nav { padding-inline: 0; }
   .landing .grid-2 > * { min-width: 0; }
 }
+
+.staff-login { position: relative; isolation: isolate; background: white; overflow: clip; }
+.login-crowd {
+  position: absolute; inset: auto 0 0; z-index: -1; display: flex;
+  justify-content: center; align-items: flex-end; pointer-events: none;
+}
+.login-crowd span {
+  flex: none; width: max(90px,7vw); aspect-ratio: 240/324; margin-inline: -.35vw;
+  background: url(/images/peeps/all-peeps.png) no-repeat; background-size: 1500% 700%;
+}
+.login-crowd span:nth-child(odd) { width: max(115px,8vw); }
+.login-content, .login-crowd span { animation: hc03FadeUp .7s cubic-bezier(.16,1,.3,1) backwards; }
+.staff-login .glass-panel {
+  background: #fffffff2; border: 1px solid #0000001a; border-radius: 24px;
+  backdrop-filter: blur(12px); box-shadow: 0 20px 70px #0000000d;
+}
+.staff-login .btn-primary { background: #111; color: white; min-height: 48px; border-radius: 12px; }
+.staff-login .input { min-height: 46px; background: #fafafa; }
+.staff-login button.glass-subtle:hover { border-color: var(--mint); }
+@media (max-width: 1150px) { .staff-login .login-content { padding-bottom: 128px; } }
+@media (max-width: 580px) {
+  .staff-login .glass-panel { padding: 18px !important; overflow-wrap: anywhere; }
+  .staff-login button.glass-subtle { flex-wrap: wrap; gap: 8px; }
+}

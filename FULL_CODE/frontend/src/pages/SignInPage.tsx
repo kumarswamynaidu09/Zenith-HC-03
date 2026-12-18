@@ -84,18 +84,25 @@ export const SignInPage: React.FC = () => {
 
   return (
     <div
-      className="bg-dot-grain"
+      className="staff-login"
       style={{
         minHeight: "100vh",
         padding: "32px 24px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        backgroundColor: "#F2EFE2",
         color: "var(--soot)",
       }}
     >
-      <div style={{ maxWidth: 980, width: "100%", margin: "0 auto" }}>
+      <div className="login-crowd" aria-hidden="true">
+        {[2, 18, 36, 50, 76, 28, 66, 92, 54, 15, 10, 46, 31, 87, 101, 3].map((cell, i) => (
+          <span key={cell} style={{
+            backgroundPosition: `${(cell % 15) * 100 / 14}% ${Math.floor(cell / 15) * 100 / 6}%`,
+            animationDelay: `${i * 45}ms`,
+          }} />
+        ))}
+      </div>
+      <div className="login-content" style={{ maxWidth: 980, width: "100%", margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
           <button type="button" className="btn btn-sm" onClick={() => navigate("/landing")}>
             <ArrowLeft size={14} /> Back to Overview
@@ -113,7 +120,7 @@ export const SignInPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--moss)", letterSpacing: "0.1em", marginBottom: 8 }}>
                 UNIFIED HOSPITAL SIGN-IN
               </div>
-              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 34, fontWeight: 400, lineHeight: 1.08 }}>
+              <h1 className="font-display" style={{ margin: "0 0 8px", fontSize: 34, fontWeight: 600, lineHeight: 1.08 }}>
                 Sign in to your clinical workspace.
               </h1>
               <p style={{ margin: "0 0 22px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.55 }}>
@@ -125,6 +132,7 @@ export const SignInPage: React.FC = () => {
                   <span style={{ fontSize: 12.5, fontWeight: 600 }}>Staff Username</span>
                   <input
                     className="input"
+                    id="login-user"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -139,6 +147,7 @@ export const SignInPage: React.FC = () => {
                   <input
                     ref={passwordInputRef}
                     className="input"
+                    id="login-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
