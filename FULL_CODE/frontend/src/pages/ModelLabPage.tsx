@@ -1,3 +1,4 @@
+import { FlaskConical as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Cpu, ShieldCheck, ChevronDown } from "lucide-react";
@@ -61,7 +62,7 @@ export const ModelLabPage: React.FC = () => {
   const bench: any[] = d.phase1_leaderboard || d.phase1_benchmark_leaderboard || [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       {/* Architecture & Plain-Language Overview */}
       <div className="panel">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -123,13 +124,13 @@ export const ModelLabPage: React.FC = () => {
         <div className="panel">
           <div className="panel-header">
             <div>
-              <h2 className="panel-title">Live Synthetic Prediction Playground</h2>
+              <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Live Synthetic Prediction Playground</h2>
               <div className="panel-sub">Adjust patient attributes to run real offline CatBoost inference via <span className="mono">/api/v1/predictions/single</span>.</div>
             </div>
             <Cpu size={18} color="var(--teal-700)" />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
+          <div className="field-grid" style={{ marginBottom: 12 }}>
             <label style={{ fontSize: 12, fontWeight: 600 }}>Age <input type="number" className="input mono" style={{ width: "100%", marginTop: 3 }} value={age} onChange={(e) => setAge(Number(e.target.value))} /></label>
             <label style={{ fontSize: 12, fontWeight: 600 }}>Sex <select className="select" style={{ width: "100%", marginTop: 3 }} value={sex} onChange={(e) => setSex(e.target.value)}><option value="M">Male</option><option value="F">Female</option></select></label>
             <label style={{ fontSize: 12, fontWeight: 600 }}>Department <input className="input" style={{ width: "100%", marginTop: 3 }} value={dept} onChange={(e) => setDept(e.target.value)} /></label>
