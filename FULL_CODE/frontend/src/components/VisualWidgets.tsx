@@ -96,8 +96,8 @@ export const WeeklyTrendChart: React.FC<{
   const barW = Math.max(8, Math.floor((w - 24) / weeks.length) - 4);
 
   return (
-    <div style={{ overflowX: "auto" }}>
-      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="26-week discharge volume chart">
+    <div style={{ width: "100%", overflowX: "auto" }}>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", minWidth: 440, height: "auto", display: "block" }} role="img" aria-label="26-week discharge volume chart">
         {[0.25, 0.5, 0.75, 1].map((frac) => {
           const y = Math.round(h - 24 - frac * (h - 40));
           return (
