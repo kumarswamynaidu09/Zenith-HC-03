@@ -1,3 +1,4 @@
+import { Settings2 as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
@@ -78,7 +79,7 @@ export const ConfigPage: React.FC = () => {
   const c = cfgQ.data;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       <div className="banner banner-info" style={{ marginBottom: 0 }}>
         <span>
           Active Version: <strong className="mono">{c.version}</strong> · Historical approved outreach lists remain locked and unchanged when settings are updated.
@@ -89,7 +90,7 @@ export const ConfigPage: React.FC = () => {
         <div className="panel">
           <div className="panel-header">
             <div>
-              <h2 className="panel-title">Hospital Capacity &amp; Staffing Rules</h2>
+              <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Hospital Capacity &amp; Staffing Rules</h2>
               <div className="panel-sub">Configure weekly outreach limits and pharmacist availability</div>
             </div>
           </div>
