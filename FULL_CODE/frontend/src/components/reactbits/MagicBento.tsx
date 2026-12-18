@@ -55,42 +55,28 @@ export interface MagicBentoProps {
   style?: React.CSSProperties;
 }
 
+const DASHBOARD_SURFACES = {
+  '--mb-surface': 'var(--metric)',
+  '--mb-edge': 'var(--line)',
+  '--mb-shadow': '0 6px 18px #0000000a',
+  '--mb-tile': 'var(--glass)',
+  '--mb-tile-edge': 'var(--sharp-line)',
+  '--mb-tile-shadow': 'var(--shadow-elevated)',
+  '--mb-well': 'var(--raised)',
+  '--mb-well-edge': 'var(--line)',
+  '--mb-ink': 'var(--ink)',
+  '--mb-muted': 'var(--muted)',
+  '--mb-focus': 'var(--mint)'
+};
+
 const THEMES: Record<'dark' | 'light', Record<string, string | number>> = {
-  dark: {
-    '--mb-surface': 'linear-gradient(180deg, #1a1820 0%, #121116 100%)',
-    '--mb-edge': 'rgba(255, 255, 255, 0.07)',
-    '--mb-shadow': '0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6)',
-    '--mb-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
-    '--mb-tile-edge': 'rgba(255, 255, 255, 0.07)',
-    '--mb-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
-    '--mb-well': 'rgba(255, 255, 255, 0.03)',
-    '--mb-well-edge': 'rgba(255, 255, 255, 0.06)',
-    '--mb-ink': '#f4f4f5',
-    '--mb-muted': 'rgba(244, 244, 245, 0.6)',
-    '--mb-focus': 'rgba(244, 244, 245, 0.5)',
-    '--mb-glow-alpha': 0.85,
-    '--mb-spot-alpha': 0.07
-  },
-  light: {
-    '--mb-surface': 'linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 239, 226, 0.78) 100%)',
-    '--mb-edge': 'rgba(45, 53, 54, 0.1)',
-    '--mb-shadow': '0 20px 42px -28px rgba(45, 53, 54, 0.22), 0 6px 16px -12px rgba(45, 53, 54, 0.1)',
-    '--mb-tile': 'linear-gradient(180deg, #ffffff 0%, #f2efe2 100%)',
-    '--mb-tile-edge': 'rgba(45, 53, 54, 0.1)',
-    '--mb-tile-shadow': '0 4px 10px -5px rgba(45, 53, 54, 0.16)',
-    '--mb-well': 'rgba(179, 201, 214, 0.14)',
-    '--mb-well-edge': 'rgba(45, 53, 54, 0.08)',
-    '--mb-ink': '#2d3536',
-    '--mb-muted': 'rgba(45, 53, 54, 0.68)',
-    '--mb-focus': 'rgba(105, 124, 112, 0.5)',
-    '--mb-glow-alpha': 0.55,
-    '--mb-spot-alpha': 0.055
-  }
+  dark: { ...DASHBOARD_SURFACES, '--mb-glow-alpha': 0.85, '--mb-spot-alpha': 0.07 },
+  light: { ...DASHBOARD_SURFACES, '--mb-glow-alpha': 0.55, '--mb-spot-alpha': 0.055 }
 };
 
 const DEFAULT_RGB: Record<'dark' | 'light', [number, number, number]> = {
   dark: [244, 244, 245],
-  light: [105, 124, 112]
+  light: [38, 121, 86]
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));

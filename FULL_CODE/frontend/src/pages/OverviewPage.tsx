@@ -1,3 +1,4 @@
+import { ChartColumn as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -96,7 +97,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
   const avgRiskPct = activeWeekMeta ? activeWeekMeta.mean_calibrated_risk * 100 : 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div className="workspace-stack">
       {/* Focused 4-Metric KPI Strip */}
       <section className="grid-kpi" aria-label="Overview key metrics">
         <SpotlightCard className="kpi-card">
@@ -137,10 +138,10 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
         <MagicBento
           columns={4}
           rowHeight={188}
-          gap={14}
-          radius={20}
-          theme="light"
-          glowColor="#697C70"
+          gap={18}
+          radius={16}
+          theme="dark"
+          glowColor="#8bd8c1"
           enableBorderGlow={true}
           enableSpotlight={true}
           spotlightRadius={320}
@@ -158,7 +159,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
                 <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: 12 }}>
                   <div>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-                      <h2 className="panel-title">Weekly Discharge Volume (26 Weeks)</h2>
+                      <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Weekly Discharge Volume (26 Weeks)</h2>
                       <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
                         {d.selected_week}: {d.weekly_patient_volume} unique patients
                       </span>
@@ -215,7 +216,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
                       </button>
                     </div>
                   </div>
-                  <div style={{ padding: "10px 14px", background: "rgba(179, 201, 214, 0.16)", border: "1px solid var(--hairline)", borderRadius: 12 }}>
+                  <div style={{ padding: "10px 14px", background: "var(--mist-soft)", border: "1px solid var(--hairline)", borderRadius: 12 }}>
                     <CapacityRing selected={d.selected_patient_count} capacity={d.weekly_outreach_capacity} />
                   </div>
                 </div>

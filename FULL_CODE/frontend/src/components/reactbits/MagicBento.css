@@ -3,13 +3,13 @@
   --mb-row-h: 200px;
   --mb-gap: 12px;
   --mb-radius: 20px;
-  --mb-glow-rgb: 105, 124, 112;
-  --mb-glow-hex: #697c70;
+  --mb-glow-rgb: 139, 216, 193;
+  --mb-glow-hex: #8bd8c1;
   --mb-glow-ink: #ffffff;
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--mb-cols), minmax(0, 1fr));
-  grid-auto-rows: var(--mb-row-h);
+  grid-auto-rows: minmax(var(--mb-row-h), auto);
   grid-auto-flow: dense;
   gap: var(--mb-gap);
   width: 100%;
