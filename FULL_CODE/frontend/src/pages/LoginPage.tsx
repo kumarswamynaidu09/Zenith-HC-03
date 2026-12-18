@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, ArrowRight, Bell, HeartPulse, Watch } from "lucide-react";
@@ -6,12 +7,13 @@ import { roleHomePath, useAuth } from "../context/AuthContext";
 import { BrandLogo } from "../components/VisualWidgets";
 import { LandingPebbleHero } from "../components/LandingPebbleHero";
 import { LandingIntelligence } from "../components/LandingIntelligence";
+import { LandingMotion } from "../components/LandingMotion";
 import { LandingJourneyTrail } from "../components/LandingJourneyTrail";
 import { PebbleFace, usePebbleBounce } from "../components/LandingPebble";
 import "../styles/landing-pebbles.css";
 
 const pathway = [
-  { title: "Discharge", color: "lilac", description: "Gather the recorded diagnoses, labs and stay history from the hospital discharge record." },
+  { title: "Discharge", color: "oat", description: "Gather the recorded diagnoses, labs and stay history from the hospital discharge record." },
   { title: "Estimate", color: "peach", description: "Estimate the chance of an unplanned readmission within 30 days and review the factors behind the score." },
   { title: "Prioritize", color: "mint", description: "Build a weekly call list within the care team’s outreach capacity." },
   { title: "Follow up", color: "sky", description: "Staff review the recommendations and decide when and how to follow up." },
@@ -19,7 +21,7 @@ const pathway = [
 
 const planned = [
   { title: "Heart rate", detail: "Resting and recovery trends", icon: HeartPulse, color: "peach" },
-  { title: "Blood pressure", detail: "Readings from supported devices", icon: Activity, color: "lilac" },
+  { title: "Blood pressure", detail: "Readings from supported devices", icon: Activity, color: "oat" },
   { title: "Movement", detail: "Changes in activity after discharge", icon: Watch, color: "mint" },
   { title: "Follow-up alerts", detail: "Prompts for clinician review", icon: Bell, color: "sky" },
 ] as const;
@@ -35,11 +37,21 @@ export function LoginPage() {
   const active = pathway[step];
 
   function enterWorkspace() {
-    navigate(user ? roleHomePath(user.role) : "/signin");
+    const destination = user ? roleHomePath(user.role) : "/signin";
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
+      navigate(destination);
+      return;
+    }
+    const root = document.documentElement;
+    root.dataset.lumeraTransition = "workspace";
+    const transition = document.startViewTransition(() => flushSync(() => navigate(destination)));
+    const clear = () => { delete root.dataset.lumeraTransition; };
+    void transition.finished.then(clear, clear);
   }
 
   return (
     <div id="top" className="landing landing-pebbles">
+      <LandingMotion />
       <header className="pebble-nav">
         <div className="pebble-wrap">
           <a href="#top" className="pebble-brand"><BrandLogo size={30} /><span>Lumera</span></a>
@@ -111,7 +123,7 @@ export function LoginPage() {
                 initial={revealOnScroll ? { y: 14, opacity: 0 } : false}
                 whileInView={revealOnScroll ? { y: 0, opacity: 1 } : undefined} viewport={{ once: true, amount: .4 }}
                 transition={{ type: "spring", stiffness: 170, damping: 16 }}>
-                <PebbleFace color="lilac" /><PebbleFace color="peach" /><PebbleFace color="mint" />
+                <PebbleFace color="oat" /><PebbleFace color="peach" /><PebbleFace color="mint" />
               </motion.div>
               <h2>Explore the staff workspace.</h2>
               <p>Review encounter predictions, inspect what drives them, and see how Lumera prioritizes weekly calls.</p>

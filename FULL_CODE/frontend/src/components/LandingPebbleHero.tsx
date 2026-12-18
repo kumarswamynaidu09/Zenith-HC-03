@@ -4,7 +4,7 @@ import { PebbleFace, usePebbleBounce } from "./LandingPebble";
 import { gsap } from "gsap";
 
 const pebbles = [
-  { id: "estimate", name: "Estimate", color: "lilac", copy: "Estimate 30-day readmission risk from the discharge record." },
+  { id: "estimate", name: "Estimate", color: "oat", copy: "Estimate 30-day readmission risk from the discharge record." },
   { id: "explain", name: "Explain", color: "peach", copy: "See which recorded factors raised or lowered the estimate." },
   { id: "follow-up", name: "Follow up", color: "mint", copy: "Help care teams decide who to review and call first." },
 ] as const;
@@ -48,7 +48,7 @@ export function LandingPebbleHero({ onEnter, onSelect }: { onEnter: () => void; 
       <div className="pebble-hero-content">
         <div className="pebble-intro">
           <div className="pebble-eyebrow pebble-enter"><Heart size={14} aria-hidden="true" /> Care after discharge</div>
-          <h1 className="pebble-enter" id="hero-title">Help every patient <em>take the next step.</em></h1>
+          <h1 className="pebble-enter" id="hero-title">Who needs<br />a follow-up?</h1>
           <p className="pebble-summary pebble-enter">Lumera helps hospital teams understand 30-day readmission risk and prioritize who needs a follow-up.</p>
           <div className="pebble-actions pebble-enter">
             <button type="button" className="pebble-button pebble-primary" onClick={onEnter}>Enter workspace <ArrowRight size={17} /></button>

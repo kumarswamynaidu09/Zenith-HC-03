@@ -15,6 +15,7 @@ export function LandingJourneyTrail() {
       const travel = Math.max(1, bounds.height - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -bounds.top / travel));
       element.style.setProperty("--journey-progress", progress.toFixed(4));
+      element.dataset.chapter = progress < .3 ? "oat" : progress < .62 ? "peach" : progress < .84 ? "mint" : "sky";
     }
     function schedule() {
       cancelAnimationFrame(frame);
@@ -32,7 +33,7 @@ export function LandingJourneyTrail() {
 
   return (
     <div ref={trail} className="landing-journey-trail" aria-hidden="true">
-      <div className="landing-journey-line"><PebbleFace color="lilac" /></div>
+      <div className="landing-journey-line"><span className="journey-tick" /><span className="journey-tick" /><span className="journey-tick" /><PebbleFace color="oat" /></div>
     </div>
   );
 }

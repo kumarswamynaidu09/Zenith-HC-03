@@ -5,7 +5,7 @@ import { ScrollDriverBars, ScrollFairnessBars, ScrollRiskHistogram } from "./Scr
 
 const modules = [
   {
-    color: "lilac", id: "score", label: "Estimate risk",
+    color: "oat", id: "score", label: "Estimate risk",
     heading: "Estimate 30-day readmission risk.",
     description: "A calibrated model uses hospital discharge records to estimate the chance of an unplanned readmission.",
     chartLabel: "Risk distribution", Chart: ScrollRiskHistogram,
@@ -36,7 +36,7 @@ export function LandingIntelligence({ selected, onSelect }: { selected: number; 
   }, [selected]);
 
   return (
-    <section id="intelligence" className="landing-feature" data-journey="lilac">
+    <section id="intelligence" className="landing-feature" data-journey="oat">
       <div className="pebble-wrap">
         <div className="landing-section-label">Intelligence</div>
         <h2>Explore post-discharge risk through calibrated clinical intelligence.</h2>
