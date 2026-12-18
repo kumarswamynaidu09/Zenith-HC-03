@@ -1,3 +1,4 @@
+import { PhoneCall as SectionIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -192,7 +193,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
   }, [wl, tab, search, quickFilter, mode]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="workspace-stack">
       {/* Clean 4-Card Summary Strip */}
       {wl && mode === "operational" && tab !== "registry" && (
         <div className="grid-kpi" style={{ marginBottom: 0 }}>
@@ -516,7 +517,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                           {(r.calibrated_risk_score * 100).toFixed(1)}%
                         </div>
                         <div style={{ fontSize: 11, color: "var(--ink-muted)" }}>{rb.label} risk</div>
-                        <div style={{ height: 4, width: 82, borderRadius: 99, background: "rgba(0,0,0,0.06)", overflow: "hidden", marginTop: 4 }}>
+                        <div style={{ height: 4, width: 82, borderRadius: 99, background: "var(--raised)", overflow: "hidden", marginTop: 4 }}>
                           <div
                             style={{
                               height: "100%",
@@ -667,8 +668,8 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                 </div>
 
                 <div className="panel" style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
-                  <h3 className="panel-title">Write Call Remark (For Follow-Up)</h3>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12.5 }}>
+                  <h3 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Write Call Remark (For Follow-Up)</h3>
+                  <div className="field-grid" style={{ fontSize: 12.5 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span>Follow-Up Call Status</span>
                       <select
