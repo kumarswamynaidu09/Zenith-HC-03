@@ -17,6 +17,7 @@ import shutil
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -779,7 +780,8 @@ def _extract_line_kv(
     m = re.match(r"^(?:Department|Specialty|Clinical\s*Unit|Unit|Service|Ward)\s*[:=#-]\s*(.+)$", segment, re.IGNORECASE)
     if m:
         raw_d = m.group(1).strip()
-        add_fn("department", _match_synonym(raw_d, _DEPT_SYNONYMS), None, raw_d, None, segment, method=method)
+        if raw_d.lower() not in {"date", "sample date", "measurement date", "reference interval", "reference range", "units", "unit", "result", "value", "status"}:
+            add_fn("department", _match_synonym(raw_d, _DEPT_SYNONYMS), None, raw_d, None, segment, method=method)
         return
 
     m = re.match(r"^(?:Length\s*of\s*Stay(?:\s*\(days\))?|LOS(?:\s*days)?|Stay\s*Duration)\s*[:#-]\s*(\d+)\b", segment, re.IGNORECASE)
@@ -1613,6 +1615,30 @@ def parse_pdf_batch_to_drafts(
         clean_name = (fname or f"document_{idx}.pdf").strip()
         try:
             res = _extract_document(filename=clean_name, raw_bytes=raw, doc_type=dtype, normalizer=normalizer)
+            # In batch intake mode, cleanly separate multi-page multi-patient PDFs by patient/encounter boundary
+            if (
+                res["document"].get("page_count", 1) > 1
+                and (len(res["distinct_patients"]) > 1 or len(res["distinct_encounters"]) > 1)
+            ):
+                try:
+                    slices = split_multi_patient_pdf_to_slices(raw, clean_name, normalizer=normalizer)
+                    for s_name, s_raw, s_type in slices:
+                        s_res = _extract_document(
+                            filename=s_name,
+                            raw_bytes=s_raw,
+                            doc_type=s_type,
+                            normalizer=normalizer,
+                        )
+                        s_res["document"]["warnings"] = list(
+                            dict.fromkeys(
+                                s_res["document"]["warnings"]
+                                + [f"Separated from multi-patient PDF '{clean_name}' by patient/encounter page boundary."]
+                            )
+                        )
+                        parsed_docs.append(s_res)
+                    continue
+                except Exception:
+                    pass
             parsed_docs.append(res)
         except Exception as exc:
             failed_docs.append({"filename": clean_name, "error": str(exc)})
@@ -1687,3 +1713,82 @@ def parse_pdf_batch_to_drafts(
         "drafts": drafts,
         "failed_documents": failed_docs,
     }
+
+
+def split_multi_patient_pdf_to_slices(
+    raw_bytes: bytes,
+    filename: str,
+    *,
+    normalizer: ICD10Normalizer | None = None,
+) -> list[tuple[str, bytes, str]]:
+    """Split a multi-page PDF containing multiple patients into independent per-patient PDF slices.
+
+    Contiguous pages belonging to the same patient/encounter (or continuation pages with no
+    conflicting patient/encounter ID) stay grouped into one isolated slice so records never mix.
+    """
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(io.BytesIO(raw_bytes))
+    n_pages = len(reader.pages)
+    if n_pages <= 1:
+        raise ValueError(f"'{filename}' only has {n_pages} page; cannot split by page boundaries.")
+
+    stem = Path(filename).stem or "document"
+    page_groups: list[dict[str, Any]] = []
+    cur_group: dict[str, Any] | None = None
+
+    for p_idx in range(n_pages):
+        single_writer = PdfWriter()
+        single_writer.add_page(reader.pages[p_idx])
+        buf = io.BytesIO()
+        single_writer.write(buf)
+        page_bytes = buf.getvalue()
+
+        res = _extract_document(
+            filename=f"{stem}_p{p_idx + 1}.pdf",
+            raw_bytes=page_bytes,
+            doc_type="auto",
+            normalizer=normalizer,
+        )
+        eids = {e.upper() for e in res["distinct_encounters"]}
+        pids = {p.upper() for p in res["distinct_patients"]}
+
+        if cur_group is None:
+            cur_group = {"pages": [p_idx], "eids": set(eids), "pids": set(pids)}
+            continue
+
+        # Start a new patient slice if this page introduces a genuinely different encounter or patient ID
+        eid_conflict = bool(eids and cur_group["eids"] and not (eids & cur_group["eids"]))
+        pid_conflict = bool(pids and cur_group["pids"] and not (pids & cur_group["pids"]))
+        if eid_conflict or pid_conflict:
+            page_groups.append(cur_group)
+            cur_group = {"pages": [p_idx], "eids": set(eids), "pids": set(pids)}
+        else:
+            cur_group["pages"].append(p_idx)
+            cur_group["eids"].update(eids)
+            cur_group["pids"].update(pids)
+
+    if cur_group is not None:
+        page_groups.append(cur_group)
+
+    if len(page_groups) <= 1:
+        raise ValueError(
+            f"Could not detect distinct patient boundaries across the {n_pages} pages of '{filename}'."
+        )
+
+    slices: list[tuple[str, bytes, str]] = []
+    for idx_g, grp in enumerate(page_groups, start=1):
+        w = PdfWriter()
+        for pi in grp["pages"]:
+            w.add_page(reader.pages[pi])
+        out_buf = io.BytesIO()
+        w.write(out_buf)
+        label_id = next(iter(sorted(grp["eids"])), next(iter(sorted(grp["pids"])), f"part{idx_g}"))
+        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", label_id)
+        p_start, p_end = grp["pages"][0] + 1, grp["pages"][-1] + 1
+        p_tag = f"p{p_start}" if p_start == p_end else f"p{p_start}-{p_end}"
+        slice_name = f"{stem}__{p_tag}_{safe_id}.pdf"
+        slices.append((slice_name, out_buf.getvalue(), "auto"))
+
+    return slices
+

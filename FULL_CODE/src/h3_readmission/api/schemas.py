@@ -178,7 +178,19 @@ class PdfConfirmRequest(BaseModel):
     resolved_conflicts: dict[str, Any] = Field(default_factory=dict)
     resolve_ambiguous_identity: bool = False
     enroll_for_recovery: bool = False
+    target_discharge_date: str | None = None
     note: str = Field("", max_length=500)
+
+    @field_validator("target_discharge_date")
+    @classmethod
+    def _validate_optional_iso_date(cls, v: str | None) -> str | None:
+        if v is None or not str(v).strip():
+            return None
+        try:
+            date.fromisoformat(str(v).strip())
+        except ValueError as exc:
+            raise ValueError(f"Invalid target_discharge_date '{v}'; expected YYYY-MM-DD.") from exc
+        return str(v).strip()
 
 
 class PdfBatchConfirmRequest(BaseModel):
