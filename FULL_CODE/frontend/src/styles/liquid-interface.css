@@ -1,0 +1,156 @@
+/* Water-inspired styling is scoped to authenticated staff and sign-in. */
+.app-shell, .staff-login {
+  --liquid-edge: color-mix(in srgb,var(--mint) 19%,var(--line));
+  --liquid-glint: #ffffff24;
+  --liquid-card: linear-gradient(148deg,color-mix(in srgb,var(--surface) 83%,var(--chart-teal)) 0%,var(--surface) 34%,color-mix(in srgb,var(--surface) 97%,var(--mint)) 100%);
+  --liquid-shadow: 0 12px 35px #030c1520, inset 0 1px 1px var(--liquid-glint), inset 0 -1px 1px #0000000d;
+  --liquid-accent: color-mix(in srgb,var(--mint) 12%,transparent);
+  isolation: isolate;
+}
+[data-theme=light] .app-shell,.staff-login {
+  --liquid-glint: #ffffffed;
+  --liquid-card: linear-gradient(150deg,#fff 4%,#f8fcfc 52%,#eff9f6 100%);
+  --liquid-shadow: 0 10px 28px #176d7620, inset 0 1px 1px white, inset 0 -1px 1px #167c7010;
+}
+.liquid-atmosphere {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse 75% 52% at 85% 0%, #467c863b, transparent 75%),
+    radial-gradient(ellipse 70% 60% at 40% 100%, #15796b2c, transparent 70%), var(--canvas);
+}
+[data-theme=light] .liquid-atmosphere,.staff-login .liquid-atmosphere {
+  background: radial-gradient(ellipse 77% 62% at 92% -15%,#bae8e9ba, transparent 75%),
+    radial-gradient(ellipse 80% 60% at 28% 98%,#c7eedf9e, transparent 72%), #eef7f8;
+}
+.liquid-aurora {
+  position:absolute; inset:-25%; opacity:.45;
+  background: radial-gradient(ellipse at 72% 28%, #69dfc93b, transparent 38%),
+    radial-gradient(ellipse at 34% 65%, #6caee027, transparent 38%);
+}
+.liquid-currents { position:absolute; width:100%; height:100%; inset:0; overflow:hidden; opacity:.34; }
+.liquid-currents i {
+  display:block; position:absolute; width:155%; height:58%;
+  left:-23%; bottom:-20%; border:1px solid #70d1d137;
+  border-top-color:#7ae6d470; border-radius:48% 55% 44% 57% / 36% 56% 44% 59%;
+  background:linear-gradient(170deg,#77d2bd11,#5096d010 40%,#2eb4aa1c);
+  box-shadow:0 -15px 42px #44bdb812,inset 0 12px 32px #a4ffdc0a;
+  transform:rotate(-6deg);
+}
+.liquid-currents i:nth-child(2) { left:-35%; bottom:-23%; height:61%; transform:rotate(8deg); opacity:.65; }
+.liquid-currents i:nth-child(3) { left:0; bottom:-33%; height:68%; transform:rotate(-10deg); opacity:.45; }
+[data-theme=light] .liquid-currents { opacity:.6; }
+@keyframes current-drift {
+  0%,100% { transform:translate3d(-2%,1%,0) rotate(-6deg); border-radius:48% 55% 44% 57% / 36% 56% 44% 59%; }
+  50% { transform:translate3d(3%,-3%,0) rotate(-2deg); border-radius:63% 43% 58% 47% / 57% 40% 60% 38%; }
+}
+@keyframes aurora-drift { from { transform:translate3d(-3%,0,0) rotate(-4deg); } to { transform:translate3d(4%,3%,0) rotate(4deg); } }
+@media(prefers-reduced-motion:no-preference) {
+  .liquid-currents i { animation:current-drift 16s ease-in-out infinite; }
+  .liquid-currents i:nth-child(2) { animation-delay:-5s; animation-duration:19s; }
+  .liquid-currents i:nth-child(3) { animation-delay:-10s; animation-duration:23s; }
+  .liquid-aurora { animation:aurora-drift 15s ease-in-out infinite alternate; }
+}
+
+.app-shell .sidebar {
+  background: linear-gradient(153deg,color-mix(in srgb,var(--plate) 90%,var(--chart-teal)),var(--plate) 45%);
+  border-right:1px solid var(--liquid-edge);
+  box-shadow: inset -1px 0 var(--liquid-glint), 7px 0 24px #05212a0c;
+}
+.app-shell .topbar { background:color-mix(in srgb,var(--plate) 87%,var(--canvas)); border-bottom-color:var(--liquid-edge); }
+.app-shell .sidebar .nav-link { border-radius:20px 15px 18px 14px; }
+.app-shell .nav-highlight {
+  border-radius:inherit;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--selected) 83%,var(--mint)),var(--selected) 70%);
+  border:1px solid var(--liquid-edge); box-shadow:inset 0 1px 1px var(--liquid-glint),0 5px 14px #0a8d7018;
+}
+.app-shell .nav-link.active::after { width:8px; height:8px; box-shadow:0 0 0 3px var(--liquid-accent),0 0 11px color-mix(in srgb,var(--mint) 40%,transparent); }
+.app-shell :is(.panel,.glass-panel,.kpi-card,.table-wrap,.nurse-focus),.staff-login .role-card {
+  border-radius:24px 19px 23px 19px;
+  border-color:var(--liquid-edge);
+  box-shadow:var(--liquid-shadow);
+}
+.app-shell :is(.panel,.glass-panel,.kpi-card,.nurse-focus),.staff-login .role-card {
+  background-image:radial-gradient(ellipse 185px 120px at var(--water-x,-300px) var(--water-y,-300px), var(--liquid-accent),transparent 85%),var(--liquid-card);
+  transition:box-shadow .23s,border-color .23s,background-color .23s;
+}
+.app-shell .kpi-card { position:relative; isolation:isolate; overflow:hidden; }
+.app-shell .kpi-card::before {
+  content:""; display:block; position:absolute; pointer-events:none; z-index:-1;
+  top:-36px; right:-16px; width:110px; height:86px;
+  border-radius:48% 52% 58% 42%; transform:rotate(22deg);
+  background:linear-gradient(160deg,var(--liquid-accent),transparent);
+  border:1px solid color-mix(in srgb,var(--mint) 10%,transparent);
+}
+.app-shell .priority-tiers button.kpi-card::before { background:radial-gradient(ellipse at 45% 80%,color-mix(in srgb,var(--tier) 16%,transparent),transparent 80%); border-color:color-mix(in srgb,var(--tier) 12%,transparent); }
+.app-shell :is(.btn,.segmented-btn),.staff-login :is(.btn,.role-card) {
+  border-radius:16px 19px 16px 19px;
+  box-shadow:inset 0 1px 1px var(--liquid-glint),0 3px 6px #063a3a12;
+  position:relative;
+}
+.app-shell .btn-primary,.staff-login .credentials .btn-primary {
+  background-image:linear-gradient(166deg,#ffffff24 0%,transparent 45%,#00534215 100%);
+  box-shadow:inset 0 1px 1px #ffffff55,inset 0 -2px 3px #0a342a24,0 5px 12px #067f6a23;
+}
+.app-shell .btn-primary:hover:enabled { background-image:linear-gradient(166deg,#ffffff35,transparent 70%); }
+.app-shell :is(.input,.select,textarea),.staff-login .input {
+  border-radius:14px; border-color:var(--liquid-edge);
+  box-shadow:inset 0 2px 5px #0a273015;
+}
+.app-shell .segmented {
+  border-radius:20px; background:color-mix(in srgb,var(--raised) 90%,var(--chart-teal));
+  border-color:var(--liquid-edge); box-shadow:inset 0 3px 7px #09363115;
+}
+.app-shell .segmented-btn.active {
+  background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--mint)));
+  border-radius:15px; box-shadow:inset 0 1px 1px var(--liquid-glint),0 4px 12px #075d5024;
+}
+.app-shell .badge { border-radius:999px; box-shadow:inset 0 1px 0 #ffffff17; }
+.app-shell .clinical th { background:color-mix(in srgb,var(--raised) 95%,var(--chart-teal)); }
+.app-shell .clinical tbody tr:is(:hover,:focus-within) { background:color-mix(in srgb,var(--selected) 70%,var(--surface)); }
+.app-shell .outreach { border-radius:29px 20px 28px 20px; box-shadow:0 12px 27px #043b492a,inset 0 1px 0 #ffffff1a; }
+.app-shell .liquid-gauge { box-shadow:inset 0 0 0 3px var(--surface),inset 0 -10px 17px color-mix(in srgb,var(--liquid) 22%,transparent),0 3px 10px #030f181a; }
+.app-shell .pdf-target { border-radius:26px 19px 25px 18px; background-image:radial-gradient(ellipse at 50% 0%,var(--liquid-accent),transparent 70%); }
+body:has(.app-shell) .modal-center, .patient-preview {
+  border-radius:28px 24px 30px 22px;
+  border:1px solid color-mix(in srgb,var(--mint) 26%,var(--line));
+  box-shadow:0 26px 90px #04161f60,inset 0 1px 1px #ffffff24;
+}
+body:has(.app-shell) .modal-center-backdrop { backdrop-filter:blur(8px) saturate(1.1); }
+.staff-login .glass-panel { border-radius:30px 24px 30px 24px; box-shadow:var(--liquid-shadow); border-color:var(--liquid-edge); }
+.liquid-gesture-layer { position:fixed; inset:0; overflow:hidden; z-index:150; pointer-events:none; }
+.liquid-touch-ripple {
+  position:absolute; display:block; width:36px; height:36px; margin:-18px 0 0 -18px;
+  border:1px solid #94e6cb; border-radius:50%; box-shadow:0 0 9px #71d8c585,inset 0 0 10px #b9ffe83d;
+  transform-origin:center; pointer-events:none;
+}
+[data-theme=light] .liquid-touch-ripple { border-color:#198b85; box-shadow:0 0 9px #198b8550; }
+@media(max-width:760px) {
+  .app-shell :is(.panel,.kpi-card,.table-wrap,.nurse-focus) { border-radius:19px 15px 20px 16px; }
+  .liquid-currents { opacity:.24; }
+}
+@media(prefers-reduced-motion:reduce) { .liquid-gesture-layer { display:none; } }
+
+/* A second soft wave inside the selected pill and the metric surfaces. */
+.app-shell .nav-highlight::before {
+  content:""; position:absolute; inset:auto -8% -8% -8%; height:58%; border-radius:45% 55% 40% 50% / 50% 75% 25% 60%;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--mint) 9%,transparent),color-mix(in srgb,var(--mint) 22%,transparent));
+  box-shadow:inset 0 1px 1px #a4ffdc33;
+}
+.app-shell .nav-highlight { overflow:hidden; }
+.app-shell .kpi-card::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  left:-8%; right:-8%; height:35px; bottom:-16px; display:block; margin:0; mask-image:none;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--mint) 7%,transparent),color-mix(in srgb,var(--chart-teal) 18%,transparent),color-mix(in srgb,var(--chart-blue) 8%,transparent));
+  border-radius:45% 48% 0 0 / 45% 65% 0 0;
+  box-shadow:inset 0 1px 1px #a4ffdc24;
+}
+.app-shell .priority-tiers button.kpi-card::after {
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tier) 17%,transparent),transparent);
+}
+@keyframes jelly-pool {
+  0%,100% { transform:translateX(-3%) rotate(-1deg); border-radius:45% 48% 0 0 / 45% 65% 0 0; }
+  50% { transform:translateX(3%) rotate(1deg); border-radius:58% 37% 0 0 / 36% 80% 0 0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .app-shell .nav-highlight::before { animation:jelly-pool 4.5s ease-in-out infinite; }
+  .app-shell .kpi-card:is(:hover,:focus-within)::after { animation:jelly-pool 2.8s ease-in-out infinite; }
+}

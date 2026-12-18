@@ -1,3 +1,4 @@
+import { LiquidInterface } from "./reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
@@ -157,6 +158,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <div className="app-shell" data-screen={location.pathname.slice(1)}>
+      <LiquidInterface />
       {navOpen && (
         <div
           onClick={() => setNavOpen(false)}
@@ -208,7 +210,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     {({ isActive }) => (
                       <>
                         {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
-                          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }} />}
+                          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 285, damping: 20, mass: .8 }} />}
                         <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
                         {!collapsed && <span>{item.label}</span>}
                       </>

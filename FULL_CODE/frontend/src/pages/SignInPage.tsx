@@ -1,3 +1,4 @@
+import { LiquidInterface } from "../components/reactbits/LiquidInterface";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, KeyRound, ShieldCheck, Stethoscope, UserCheck, UsersRound, Pill, ClipboardPlus, Settings2 } from "lucide-react";
@@ -100,6 +101,7 @@ export const SignInPage: React.FC = () => {
         color: "var(--soot)",
       }}
     >
+      <LiquidInterface />
       <div className="login-crowd" aria-hidden="true">
         {[2, 18, 36, 50, 76, 28, 66, 92, 54, 15, 10, 46, 31, 87, 101, 3].map((cell, i) => (
           <span key={cell} style={{
