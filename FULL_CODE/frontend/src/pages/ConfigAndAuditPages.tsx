@@ -226,7 +226,7 @@ export const AuditPage: React.FC = () => {
   });
 
   return (
-    <div>
+    <div className="workspace-stack">
       {verQ.data && (
         <div className={`banner ${verQ.data.chain_valid ? "banner-info" : "banner-danger"}`}>
           <ShieldCheck size={16} />
