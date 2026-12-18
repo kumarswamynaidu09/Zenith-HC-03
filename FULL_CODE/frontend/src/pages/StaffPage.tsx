@@ -1,4 +1,3 @@
-import { Users as SectionIcon } from "lucide-react";
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, AlertTriangle, Users, ClipboardCheck } from "lucide-react";
@@ -17,6 +16,7 @@ export const StaffPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) 
   const d = staffQ.data;
   const roles = d.roles_config || {};
   const breakdown: any[] = d.staff_breakdown || [];
+  const maxTasks = Math.max(1, ...breakdown.map(row => row.total_tasks));
   const nurseCfg = roles.nurse || { count: 2, available: true };
   const pharmCfg = roles.pharmacist || { count: 1, available: true };
 
@@ -72,7 +72,7 @@ export const StaffPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) 
       <div className="panel">
         <div className="panel-header">
           <div>
-            <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Outreach Patients vs. Total Tasks ({selectedWeek})</h2>
+            <h2 className="panel-title"><Users className="section-icon" size={18} aria-hidden="true" />Outreach Patients vs. Total Tasks ({selectedWeek})</h2>
             <div className="panel-sub">
               One patient may need more than one intervention, so total tasks can exceed unique patients assigned.
             </div>
@@ -105,7 +105,10 @@ export const StaffPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) 
                       </span>
                     </td>
                     <td className="num"><strong>{row.unique_patients}</strong> patients</td>
-                    <td className="num">{row.total_tasks} tasks</td>
+                    <td className="num">
+                      {row.total_tasks} tasks
+                      <div className="comparison-bar" aria-hidden="true"><span style={{ width: `${100 * row.total_tasks / maxTasks}%` }} /></div>
+                    </td>
                     <td className="num">
                       <span className={`badge ${row.pending_tasks > 0 ? "badge-warn" : "badge-neutral"}`}>
                         {row.pending_tasks} pending
