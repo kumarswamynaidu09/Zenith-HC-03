@@ -1,3 +1,4 @@
+import { Scale as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../api/client";
@@ -19,7 +20,7 @@ export const FairnessPage: React.FC = () => {
   const testGroups = fairQ.data.unlabeled_test_demographic_and_prediction_summary?.groups?.[testDimKey] || [];
 
   return (
-    <div>
+    <div className="workspace-stack">
       <div className="banner banner-warn">
         <span>
           Evaluation Cohort: <strong className="mono">{hold.cohort}</strong> (n={hold.n_encounters}, semi-independent due to Phase 1 aggregate exposure). This prototype has not established clinical fairness or generalizability.
@@ -37,7 +38,7 @@ export const FairnessPage: React.FC = () => {
 
       <div className="panel" style={{ marginBottom: 14 }}>
         <div className="panel-header">
-          <h2 className="panel-title">Labeled Validation Subgroup Metrics ({dim})</h2>
+          <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Labeled Validation Subgroup Metrics ({dim})</h2>
         </div>
         <div className="table-wrap">
           <table className="clinical">
