@@ -511,7 +511,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               alignItems: "center",
               flexWrap: "wrap",
               gap: 10,
-              borderColor: "rgba(40, 124, 120, 0.45)",
+              borderColor: "var(--accent-border)",
             }}
           >
             <div style={{ fontSize: 12.5, display: "flex", alignItems: "center", gap: 8 }}>
@@ -536,12 +536,12 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
         <label
           style={{
-            border: "1.5px dashed rgba(40, 124, 120, 0.45)",
+            border: "1.5px dashed var(--accent-border)",
             borderRadius: 14,
             padding: "20px 16px",
             textAlign: "center",
             cursor: extractMut.isPending ? "wait" : "pointer",
-            background: "rgba(227, 239, 245, 0.38)",
+            background: "var(--mist-soft)",
           }}
         >
           <Upload size={20} style={{ color: "var(--moss)", marginBottom: 6 }} />
@@ -579,8 +579,8 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
         )}
 
         {batchResult?.failed_documents?.length > 0 && (
-          <div className="glass-subtle" style={{ padding: 10, borderColor: "rgba(180, 62, 46, 0.35)" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#991B1B", marginBottom: 4 }}>
+          <div className="glass-subtle" style={{ padding: 10, borderColor: "var(--danger)" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--danger)", marginBottom: 4 }}>
               Isolated Unreadable / Invalid Documents (valid records still processed):
             </div>
             {batchResult.failed_documents.map((fd: any, idx: number) => (
@@ -621,7 +621,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
                       key={d.draft_id}
                       style={{
                         cursor: "pointer",
-                        background: isSelected ? "rgba(40, 124, 120, 0.08)" : undefined,
+                        background: isSelected ? "var(--accent-soft)" : undefined,
                       }}
                       onClick={() => setSelectedDraftId(d.draft_id)}
                     >
@@ -690,7 +690,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
             {activeDraft.validation?.warnings?.length > 0 && (
               <div className="glass-subtle" style={{ padding: 10, fontSize: 11.5 }}>
-                <div style={{ fontWeight: 600, marginBottom: 4, display: "flex", alignItems: "center", gap: 6, color: "#92400E" }}>
+                <div style={{ fontWeight: 600, marginBottom: 4, display: "flex", alignItems: "center", gap: 6, color: "var(--warn)" }}>
                   <AlertTriangle size={13} /> Extraction &amp; Security Notices
                 </div>
                 <ul style={{ margin: 0, paddingLeft: 16 }}>
@@ -710,7 +710,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
                   height: 560,
                   border: "1px solid var(--hairline)",
                   borderRadius: 12,
-                  background: "#FFFFFF",
+                  background: "var(--surface)",
                 }}
               />
             ) : (
@@ -749,7 +749,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
             {/* Scored Result Banner after confirmation */}
             {activePatScored && (
-              <div className="glass-accent" style={{ padding: 14, borderColor: "rgba(40, 124, 120, 0.45)" }}>
+              <div className="glass-accent" style={{ padding: 14, borderColor: "var(--accent-border)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                   <span style={{ fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
                     <CheckCircle2 size={16} style={{ color: "var(--moss)" }} /> Registered &amp; Scored by {activePatScored.model_version}
@@ -782,9 +782,9 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
             {/* Multi-patient Identity Ambiguity Blocker + 1-Click Split */}
             {activeDraft.requires_identity_resolution && (
-              <div className="glass-subtle" style={{ padding: 12, borderColor: "rgba(40, 124, 120, 0.45)" }}>
+              <div className="glass-subtle" style={{ padding: 12, borderColor: "var(--accent-border)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#991B1B", display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--danger)", display: "flex", alignItems: "center", gap: 6 }}>
                     <ShieldAlert size={15} /> Multi-Patient PDF Detected
                   </div>
                   {activeDraft.documents?.some((d: any) => (d.page_count || 1) > 1) && (
@@ -828,8 +828,8 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
             {/* Cross-Document Conflicts */}
             {activeDraft.conflicts?.length > 0 && (
-              <div className="glass-subtle" style={{ padding: 12, borderColor: "rgba(180, 83, 9, 0.4)" }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#92400E", marginBottom: 6 }}>
+              <div className="glass-subtle" style={{ padding: 12, borderColor: "var(--warn)" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--warn)", marginBottom: 6 }}>
                   Resolve Cross-Document Value Conflicts
                 </div>
                 {activeDraft.conflicts.map((conf: any) => {
@@ -906,8 +906,8 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
                                 <div
                                   key={fld.field}
                                   style={{
-                                    background: "rgba(255,255,255,0.75)",
-                                    border: `1px solid ${isMandatoryMissing ? "#DC2626" : "var(--hairline)"}`,
+                                    background: "var(--raised)",
+                                    border: `1px solid ${isMandatoryMissing ? "var(--danger)" : "var(--hairline)"}`,
                                     borderRadius: 8,
                                     padding: 8,
                                   }}
@@ -971,7 +971,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
                           </div>
                         )}
                         {sec.documented_complications?.length > 0 && (
-                          <div style={{ fontSize: 11.5, color: "#991B1B" }}>
+                          <div style={{ fontSize: 11.5, color: "var(--danger)" }}>
                             <strong>Documented Complications:</strong> {sec.documented_complications.join("; ")}
                           </div>
                         )}
