@@ -79,33 +79,27 @@ export const LoginPage: React.FC = () => {
   return (
     <div
       id="top"
-      className="bg-dot-grain"
+      className="landing"
       style={{
         minHeight: "100vh",
         position: "relative",
         color: "var(--soot)",
-        backgroundColor: "#F2EFE2",
-        backgroundImage:
-          "radial-gradient(rgba(45, 53, 54, 0.045) 1px, transparent 0), linear-gradient(180deg, #F2EFE2 0%, #E7EFEA 28%, #E5EFF1 58%, #EAEFE8 82%, #F2EFE2 100%)",
-        backgroundSize: "24px 24px, 100% 100%",
         overflowX: "clip",
       }}
     >
-      {/* Scroll-Driven Botanical Flow Lines & Gradient Blooms */}
       <ScrollFlowBackdrop />
 
-      {/* Floating Top Navigation (2nd image alignment) */}
       <header
         className="glass-nav"
         style={{
           position: "fixed",
-          top: 14,
+          top: 0,
           left: "50%",
           transform: "translateX(-50%)",
-          width: "min(1200px, calc(100% - 32px))",
-          borderRadius: 999,
+          width: "100%",
+          borderRadius: 0,
           zIndex: 50,
-          boxShadow: scrolled ? "0 16px 38px -18px rgba(45, 53, 54, 0.16), inset 0 1px 0 rgba(255,255,255,0.92)" : undefined,
+          boxShadow: scrolled ? "var(--shadow-elevated)" : undefined,
         }}
       >
         <div style={{ padding: "8px 10px 8px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
@@ -136,7 +130,6 @@ export const LoginPage: React.FC = () => {
         </div>
       </header>
 
-      {/* SCREEN 1: HERO (Seamless Botanical greenish-sage/mist Grainient background matching lower sections) */}
       <section
         style={{
           minHeight: "100vh",
@@ -151,9 +144,9 @@ export const LoginPage: React.FC = () => {
           color: "var(--soot)",
         }}
       >
-        {/* Live ReactBits Grainient WebGL2 Background using existing Botanical Palette (Plaster, Mist, Eucalyptus, Moss) */}
         <div
           aria-hidden="true"
+          className="hero-light"
           style={{
             position: "absolute",
             inset: 0,
@@ -165,7 +158,7 @@ export const LoginPage: React.FC = () => {
           }}
         >
           <Grainient
-            colors={["#F2EFE2", "#DCE6DF", "#B3C9D6", "#98AA9D", "#697C70"]}
+            colors={["#090e12", "#0b1115", "#1a2227", "#183d31", "#122326"]}
             angle={55}
             flow={0.85}
             silk={0.35}
@@ -182,9 +175,9 @@ export const LoginPage: React.FC = () => {
               <h1
                 style={{
                   margin: "0 0 28px",
-                  fontFamily: "'Instrument Serif', Georgia, serif",
+                  fontFamily: "var(--font-display)",
                   fontSize: "clamp(36px, 4.4vw, 58px)",
-                  fontWeight: 400,
+                  fontWeight: 600,
                   lineHeight: 1.06,
                   letterSpacing: "-0.02em",
                   color: "var(--soot)",
@@ -264,7 +257,7 @@ export const LoginPage: React.FC = () => {
             }}
           >
             <span style={{ color: "var(--soot)" }}>LUM</span>
-            <span style={{ color: "#B85D43" }}>ERA</span>
+            <span style={{ color: "var(--mint)" }}>ERA</span>
           </div>
           <div
             className="mono"
@@ -296,7 +289,7 @@ export const LoginPage: React.FC = () => {
             <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", color: "var(--ink-muted)", marginBottom: 8 }}>
               INTELLIGENCE
             </div>
-            <h2 className="font-display" style={{ margin: 0, fontSize: "clamp(36px, 4.5vw, 56px)", fontWeight: 400, lineHeight: 1.04 }}>
+            <h2 className="font-display" style={{ margin: 0, fontSize: "clamp(36px, 4.5vw, 56px)", fontWeight: 600, lineHeight: 1.04 }}>
               Five quiet capabilities,{" "}
               <span style={{ fontStyle: "italic", color: "var(--moss)" }}>one clearer view.</span>
             </h2>
@@ -308,7 +301,7 @@ export const LoginPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", color: "var(--ink-muted)", marginBottom: 10 }}>
                 01 &nbsp; PREDICTIVE INTELLIGENCE
               </div>
-              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 400, lineHeight: 1.08 }}>
+              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 600, lineHeight: 1.08 }}>
                 An estimate of 30-day unplanned readmission risk for every discharge.
               </h3>
               <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-secondary)", lineHeight: 1.65 }}>
@@ -352,7 +345,7 @@ export const LoginPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", color: "var(--ink-muted)", marginBottom: 10 }}>
                 02 &nbsp; EXPLAINABLE RISK
               </div>
-              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 400, lineHeight: 1.08 }}>
+              <h3 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(28px, 3.4vw, 42px)", fontWeight: 600, lineHeight: 1.08 }}>
                 Each number arrives with its reasons.
               </h3>
               <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-secondary)", lineHeight: 1.65 }}>
@@ -370,7 +363,7 @@ export const LoginPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 6 }}>
                 03 &nbsp; WEEKLY PRIORITIZATION
               </div>
-              <h3 className="font-display" style={{ margin: "0 0 8px", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 400 }}>
+              <h3 className="font-display" style={{ margin: "0 0 8px", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 600 }}>
                 A weekly outreach list sized to your team.
               </h3>
               <p style={{ margin: 0, fontSize: 14, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
@@ -384,7 +377,7 @@ export const LoginPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 10 }}>
                 04 &nbsp; FAIRNESS MONITORING
               </div>
-              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 400, lineHeight: 1.1 }}>
+              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 600, lineHeight: 1.1 }}>
                 Performance checked across the people it serves.
               </h3>
               <p style={{ margin: "0 0 18px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
@@ -397,7 +390,7 @@ export const LoginPage: React.FC = () => {
               <div className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 10 }}>
                 05 &nbsp; CARE COORDINATION
               </div>
-              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 400, lineHeight: 1.1 }}>
+              <h3 className="font-display" style={{ margin: "0 0 10px", fontSize: 28, fontWeight: 600, lineHeight: 1.1 }}>
                 Insight that supports people, never replaces them.
               </h3>
               <p style={{ margin: "0 0 18px", fontSize: 13.5, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
@@ -430,7 +423,7 @@ export const LoginPage: React.FC = () => {
             <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", color: "var(--ink-muted)", marginBottom: 10 }}>
               PLATFORM
             </div>
-            <h2 className="font-display" style={{ margin: "0 0 12px", fontSize: "clamp(36px, 4.4vw, 54px)", fontWeight: 400, lineHeight: 1.04 }}>
+            <h2 className="font-display" style={{ margin: "0 0 12px", fontSize: "clamp(36px, 4.4vw, 54px)", fontWeight: 600, lineHeight: 1.04 }}>
               A calm workspace for a{" "}
               <span style={{ fontStyle: "italic", color: "var(--moss)" }}>careful decision.</span>
             </h2>
@@ -455,7 +448,7 @@ export const LoginPage: React.FC = () => {
                   { tag: "TOP 50", title: "Weekly Call List", desc: "Prioritized within team outreach capacity" },
                   { tag: "DAYS 1–30", title: "Clinician Outreach", desc: "Staff-approved follow-up & review" },
                 ].map((step) => (
-                  <div key={step.tag} className="glass-subtle" style={{ padding: 18, background: "rgba(255, 255, 255, 0.72)" }}>
+                  <div key={step.tag} className="glass-subtle" style={{ padding: 18, background: "var(--surface)" }}>
                     <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: "var(--moss)", marginBottom: 6 }}>
                       {step.tag}
                     </div>
@@ -478,7 +471,7 @@ export const LoginPage: React.FC = () => {
                 <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--moss)" }} />
                 Planned integration — Coming in a future phase
               </div>
-              <h2 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(34px, 4.2vw, 50px)", fontWeight: 400, lineHeight: 1.04 }}>
+              <h2 className="font-display" style={{ margin: "0 0 14px", fontSize: "clamp(34px, 4.2vw, 50px)", fontWeight: 600, lineHeight: 1.04 }}>
                 Beyond discharge.
                 <br />
                 <span style={{ fontStyle: "italic", color: "var(--moss)" }}>Connected care.</span>
@@ -541,7 +534,7 @@ export const LoginPage: React.FC = () => {
       <section style={{ padding: "48px 28px 64px", position: "relative", zIndex: 2 }}>
         <div className="botanical-container" style={{ maxWidth: 960 }}>
           <motion.div className="glass-accent" {...reveal(0)} style={{ padding: "56px 32px", textAlign: "center" }}>
-            <h2 className="font-display" style={{ margin: "0 0 16px", fontSize: "clamp(36px, 4.8vw, 58px)", fontWeight: 400, lineHeight: 1.02 }}>
+            <h2 className="font-display" style={{ margin: "0 0 16px", fontSize: "clamp(36px, 4.8vw, 58px)", fontWeight: 600, lineHeight: 1.02 }}>
               Turn discharge insight into
               <br />
               <span style={{ fontStyle: "italic", color: "var(--moss)" }}>thoughtful follow-up.</span>
