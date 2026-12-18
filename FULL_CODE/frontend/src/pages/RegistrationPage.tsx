@@ -294,7 +294,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
   return (
     <div className="workspace-stack">
       {/* Workspace Header + Sub-Tabs */}
-      <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+      <div className="section-navigation">
         <div>
           <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Patient Registration, Document Intake & Enrollment</h2>
           <p className="panel-sub">
@@ -313,6 +313,7 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={tab === item.id}
                 className={`btn btn-sm ${tab === item.id ? "btn-primary" : ""}`}
                 onClick={() => setTab(item.id as typeof tab)}
               >

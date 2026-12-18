@@ -534,17 +534,8 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
           </div>
         )}
 
-        <label
-          style={{
-            border: "1.5px dashed var(--accent-border)",
-            borderRadius: 14,
-            padding: "20px 16px",
-            textAlign: "center",
-            cursor: extractMut.isPending ? "wait" : "pointer",
-            background: "var(--mist-soft)",
-          }}
-        >
-          <Upload size={20} style={{ color: "var(--moss)", marginBottom: 6 }} />
+        <label className="pdf-target" style={{ cursor: extractMut.isPending ? "wait" : "pointer" }}>
+          <Upload size={24} aria-hidden="true" />
           <div style={{ fontSize: 13.5, fontWeight: 600 }}>
             {extractMut.isPending
               ? `Extracting & categorizing ${stagedFiles.length} PDF document(s)...`
@@ -558,7 +549,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
             multiple
             accept=".pdf"
             disabled={extractMut.isPending}
-            style={{ display: "none" }}
+            className="pdf-input"
             onChange={(e) => handleFilePick(e.target.files)}
           />
         </label>
