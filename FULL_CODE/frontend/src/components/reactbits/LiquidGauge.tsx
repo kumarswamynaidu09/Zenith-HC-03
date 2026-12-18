@@ -14,9 +14,12 @@ export function LiquidGauge({ value, tone = "var(--mint)", size = 62, showValue 
   const surface = useRef<SVGGElement>(null);
   const previousX = useRef<number | null>(null);
   const tilt = useRef<gsap.core.Tween | null>(null);
+  const touchStart = useRef<number | null>(null);
+  const touchDragged = useRef(false);
   useEffect(() => () => { tilt.current?.kill(); }, []);
   function stir(event: PointerEvent<HTMLSpanElement>) {
     if (!surface.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (event.pointerType === "touch" && touchStart.current !== null && Math.abs(event.clientX - touchStart.current) > 7) touchDragged.current = true;
     const delta = previousX.current === null ? 0 : event.clientX - previousX.current;
     previousX.current = event.clientX;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -27,6 +30,7 @@ export function LiquidGauge({ value, tone = "var(--mint)", size = 62, showValue 
   }
   function settle() {
     previousX.current = null;
+    touchStart.current = null;
     tilt.current?.kill();
     if (surface.current) tilt.current = gsap.to(surface.current, { rotation: 0, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : .65, ease: "elastic.out(1,.45)" });
   }
@@ -40,7 +44,21 @@ export function LiquidGauge({ value, tone = "var(--mint)", size = 62, showValue 
       className={`liquid-gauge${ambient ? " is-flowing" : ""}`}
       style={{ "--liquid": tone, "--diameter": `${size}px` } as CSSProperties}
       aria-hidden={showValue ? undefined : true}
-      onPointerEnter={stir} onPointerMove={stir} onPointerDown={stir}
+      onPointerEnter={stir} onPointerMove={stir}
+      onPointerDown={event => {
+        touchDragged.current = false;
+        if (event.pointerType === "touch") {
+          touchStart.current = event.clientX;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        stir(event);
+      }}
+      onClick={event => {
+        if (touchDragged.current) {
+          event.stopPropagation();
+          touchDragged.current = false;
+        }
+      }}
       onPointerLeave={settle} onPointerUp={settle} onPointerCancel={settle}
     >
       <svg viewBox="0 0 100 100" aria-hidden="true">

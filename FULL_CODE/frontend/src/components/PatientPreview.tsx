@@ -57,7 +57,7 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
       const rect = anchor.current?.getBoundingClientRect();
       if (!rect) return;
       const width = Math.min(370, window.innerWidth - 24);
-      const height = Math.min(440, window.innerHeight - 24);
+      const height = panel.current?.offsetHeight || Math.min(490, window.innerHeight - 24);
       setPosition({
         left: Math.max(12, Math.min(rect.right + 12, window.innerWidth - width - 12)),
         top: Math.max(12, Math.min(rect.top - 30, window.innerHeight - height - 12)),
@@ -69,11 +69,14 @@ export function PatientPreview({ encounterId, patientId, age, sex, diagnosis, de
       if (event.target instanceof Node && !panel.current?.contains(event.target) && !anchor.current?.contains(event.target)) close();
     }
     place();
+    const observer = new ResizeObserver(place);
+    if (panel.current) observer.observe(panel.current);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", close, true);
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onOutside);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", close, true);
       window.removeEventListener("keydown", onKey);
