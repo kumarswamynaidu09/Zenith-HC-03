@@ -1,0 +1,235 @@
+{
+  "evaluation_scope": "Independent synthetic held-out multi-layout PDF evaluation suite",
+  "num_cases": 9,
+  "num_pdf_files": 11,
+  "metrics": {
+    "exact_match_field_accuracy": 0.9892,
+    "extraction_precision": 1.0,
+    "extraction_recall": 0.9892,
+    "required_field_coverage": 0.9841,
+    "numeric_extraction_accuracy": 0.9885,
+    "diagnosis_code_accuracy": 1.0,
+    "incorrectly_accepted_values": 0,
+    "missing_value_non_fabrication_rate": 1.0,
+    "patient_identification_accuracy": 1.0,
+    "adaptive_profile_accuracy": 1.0,
+    "batch_grouping_expected_patients": 9,
+    "batch_grouping_identified_patients": 9,
+    "batch_processing_success_rate": 1.0
+  },
+  "by_layout": {
+    "2col_cardiac": {
+      "cases": 2,
+      "expected": 51,
+      "correct": 51,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "split_summary_plus_lab_table": {
+      "cases": 2,
+      "expected": 51,
+      "correct": 51,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "narrative_multipage_surgical": {
+      "cases": 2,
+      "expected": 43,
+      "correct": 43,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "incomplete_partial": {
+      "cases": 2,
+      "expected": 20,
+      "correct": 20,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "free_prose_letter": {
+      "cases": 1,
+      "expected": 21,
+      "correct": 19,
+      "incorrect": 0,
+      "exact_match_accuracy": 0.9048
+    }
+  },
+  "by_category": {
+    "Cardiology": {
+      "cases": 1,
+      "expected": 26,
+      "correct": 26,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Multi-Condition (Diabetic + Renal)": {
+      "cases": 1,
+      "expected": 26,
+      "correct": 26,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Diabetic / Metabolic": {
+      "cases": 1,
+      "expected": 25,
+      "correct": 25,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Orthopedic Surgery": {
+      "cases": 1,
+      "expected": 23,
+      "correct": 23,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "General Surgery": {
+      "cases": 1,
+      "expected": 20,
+      "correct": 20,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Respiratory": {
+      "cases": 1,
+      "expected": 25,
+      "correct": 25,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Incomplete Documentation": {
+      "cases": 1,
+      "expected": 10,
+      "correct": 10,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    },
+    "Unseen Narrative Letter": {
+      "cases": 1,
+      "expected": 21,
+      "correct": 19,
+      "incorrect": 0,
+      "exact_match_accuracy": 0.9048
+    },
+    "Oncology (Day Care)": {
+      "cases": 1,
+      "expected": 10,
+      "correct": 10,
+      "incorrect": 0,
+      "exact_match_accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "EVAL_CARD_01",
+      "layout": "2col_cardiac",
+      "category": "Cardiology",
+      "expected_fields": 26,
+      "exact_matches": 26,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "cardiac",
+      "expected_profile": "cardiac"
+    },
+    {
+      "id": "EVAL_DIAB_BUNDLE_02",
+      "layout": "split_summary_plus_lab_table",
+      "category": "Multi-Condition (Diabetic + Renal)",
+      "expected_fields": 26,
+      "exact_matches": 26,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "renal",
+      "expected_profile": "renal"
+    },
+    {
+      "id": "EVAL_DIAB_PRIMARY_07",
+      "layout": "split_summary_plus_lab_table",
+      "category": "Diabetic / Metabolic",
+      "expected_fields": 25,
+      "exact_matches": 25,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "diabetic_endocrine",
+      "expected_profile": "diabetic_endocrine"
+    },
+    {
+      "id": "EVAL_ORTHO_03",
+      "layout": "narrative_multipage_surgical",
+      "category": "Orthopedic Surgery",
+      "expected_fields": 23,
+      "exact_matches": 23,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "orthopedic_surgical",
+      "expected_profile": "orthopedic_surgical"
+    },
+    {
+      "id": "EVAL_SURG_04",
+      "layout": "narrative_multipage_surgical",
+      "category": "General Surgery",
+      "expected_fields": 20,
+      "exact_matches": 20,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "general_surgical",
+      "expected_profile": "general_surgical"
+    },
+    {
+      "id": "EVAL_RESP_05",
+      "layout": "2col_cardiac",
+      "category": "Respiratory",
+      "expected_fields": 25,
+      "exact_matches": 25,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "respiratory",
+      "expected_profile": "respiratory"
+    },
+    {
+      "id": "EVAL_INCOMPLETE_06",
+      "layout": "incomplete_partial",
+      "category": "Incomplete Documentation",
+      "expected_fields": 10,
+      "exact_matches": 10,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "general_medical",
+      "expected_profile": "general_medical"
+    },
+    {
+      "id": "EVAL_UNSEEN_LETTER_08",
+      "layout": "free_prose_letter",
+      "category": "Unseen Narrative Letter",
+      "expected_fields": 21,
+      "exact_matches": 19,
+      "exact_match_accuracy": 0.9048,
+      "missed_fields": [
+        "admit_date",
+        "length_of_stay_days"
+      ],
+      "incorrect_fields": [],
+      "detected_profile": "cardiac",
+      "expected_profile": "cardiac"
+    },
+    {
+      "id": "EVAL_UNSEEN_AMBIG_UNIT_09",
+      "layout": "incomplete_partial",
+      "category": "Oncology (Day Care)",
+      "expected_fields": 10,
+      "exact_matches": 10,
+      "exact_match_accuracy": 1.0,
+      "missed_fields": [],
+      "incorrect_fields": [],
+      "detected_profile": "general_medical",
+      "expected_profile": "general_medical"
+    }
+  ]
+}

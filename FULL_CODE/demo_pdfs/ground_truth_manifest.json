@@ -1,0 +1,311 @@
+{
+  "demo_files": [
+    "01_cardiac_discharge_summary.pdf",
+    "02a_diabetic_summary_rx.pdf",
+    "02b_diabetic_lab_sheet.pdf",
+    "03_orthopedic_surgery_multipage.pdf"
+  ],
+  "eval_cases": [
+    {
+      "id": "EVAL_CARD_01",
+      "layout": "2col_cardiac",
+      "category": "Cardiology",
+      "files": [
+        "eval_01_cardiac.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-101",
+        "encounter_id": "IPD-EVAL-101",
+        "admit_date": "2025-12-01",
+        "discharge_date": "2025-12-07",
+        "age": 66,
+        "sex": "M",
+        "payer_type": "Private insurance",
+        "admission_type": "Emergency",
+        "department": "Cardiology",
+        "primary_dx_code": "I21.4",
+        "secondary_dx_codes": "E11.9,I10",
+        "n_secondary_dx": 2,
+        "length_of_stay_days": 6,
+        "prior_admissions_6m": 1,
+        "prior_admissions_12m": 1,
+        "prior_ed_visits_12m": 2,
+        "days_since_last_discharge": 95.0,
+        "discharge_disposition": "Home",
+        "n_discharge_medications": 8,
+        "followup_scheduled": "Y",
+        "hb_g_dl": 11.8,
+        "creatinine_mg_dl": 1.25,
+        "sodium_mmol_l": 138.0,
+        "potassium_mmol_l": 4.2,
+        "hba1c_pct": 7.1,
+        "wbc_10e9_l": 8.4,
+        "expected_profile": "cardiac"
+      }
+    },
+    {
+      "id": "EVAL_DIAB_BUNDLE_02",
+      "layout": "split_summary_plus_lab_table",
+      "category": "Multi-Condition (Diabetic + Renal)",
+      "files": [
+        "eval_02a_summary.pdf",
+        "eval_02b_labs.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-102",
+        "encounter_id": "IPD-EVAL-102",
+        "admit_date": "2025-12-04",
+        "discharge_date": "2025-12-09",
+        "age": 63,
+        "sex": "M",
+        "payer_type": "Employer/Corporate",
+        "admission_type": "Emergency",
+        "department": "Nephrology",
+        "primary_dx_code": "N18.4",
+        "secondary_dx_codes": "E11.9,I10",
+        "n_secondary_dx": 2,
+        "length_of_stay_days": 5,
+        "prior_admissions_6m": 2,
+        "prior_admissions_12m": 4,
+        "prior_ed_visits_12m": 3,
+        "discharge_disposition": "Home",
+        "n_discharge_medications": 5,
+        "followup_scheduled": "N",
+        "hb_g_dl": 9.4,
+        "creatinine_mg_dl": 2.5,
+        "sodium_mmol_l": 133.0,
+        "potassium_mmol_l": 5.2,
+        "albumin_g_dl": 2.9,
+        "hba1c_pct": 8.37,
+        "wbc_10e9_l": 7.6,
+        "expected_profile": "renal"
+      }
+    },
+    {
+      "id": "EVAL_DIAB_PRIMARY_07",
+      "layout": "split_summary_plus_lab_table",
+      "category": "Diabetic / Metabolic",
+      "files": [
+        "eval_07a_diab_summary.pdf",
+        "eval_07b_diab_labs.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-107",
+        "encounter_id": "IPD-EVAL-107",
+        "admit_date": "2025-12-11",
+        "discharge_date": "2025-12-16",
+        "age": 55,
+        "sex": "F",
+        "payer_type": "CGHS/ESIS",
+        "admission_type": "Emergency",
+        "department": "General Medicine",
+        "primary_dx_code": "E11.9",
+        "secondary_dx_codes": "I10",
+        "n_secondary_dx": 1,
+        "length_of_stay_days": 5,
+        "prior_admissions_6m": 1,
+        "prior_admissions_12m": 2,
+        "prior_ed_visits_12m": 1,
+        "discharge_disposition": "Home with self-care advice",
+        "n_discharge_medications": 6,
+        "followup_scheduled": "Y",
+        "hb_g_dl": 10.2,
+        "creatinine_mg_dl": 2.1,
+        "sodium_mmol_l": 137.0,
+        "potassium_mmol_l": 4.5,
+        "hba1c_pct": 9.29,
+        "wbc_10e9_l": 11.2,
+        "expected_profile": "diabetic_endocrine"
+      }
+    },
+    {
+      "id": "EVAL_ORTHO_03",
+      "layout": "narrative_multipage_surgical",
+      "category": "Orthopedic Surgery",
+      "files": [
+        "eval_03_ortho.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-103",
+        "encounter_id": "IPD-EVAL-103",
+        "admit_date": "2025-12-02",
+        "discharge_date": "2025-12-10",
+        "age": 78,
+        "sex": "F",
+        "payer_type": "PM-JAY (Ayushman Bharat)",
+        "admission_type": "Emergency",
+        "department": "Orthopaedics",
+        "primary_dx_code": "S72.1",
+        "secondary_dx_codes": "E11.9",
+        "n_secondary_dx": 1,
+        "length_of_stay_days": 8,
+        "prior_admissions_6m": 0,
+        "prior_admissions_12m": 0,
+        "prior_ed_visits_12m": 0,
+        "discharge_disposition": "Home health",
+        "n_discharge_medications": 5,
+        "followup_scheduled": "N",
+        "hb_g_dl": 10.1,
+        "creatinine_mg_dl": 1.08,
+        "sodium_mmol_l": 136.0,
+        "wbc_10e9_l": 9.2,
+        "expected_profile": "orthopedic_surgical"
+      }
+    },
+    {
+      "id": "EVAL_SURG_04",
+      "layout": "narrative_multipage_surgical",
+      "category": "General Surgery",
+      "files": [
+        "eval_04_gensurg.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-104",
+        "encounter_id": "IPD-EVAL-104",
+        "admit_date": "2025-12-03",
+        "discharge_date": "2025-12-07",
+        "age": 48,
+        "sex": "F",
+        "payer_type": "Self-pay",
+        "admission_type": "Elective",
+        "department": "General Surgery",
+        "primary_dx_code": "K80.2",
+        "length_of_stay_days": 4,
+        "prior_admissions_6m": 0,
+        "prior_admissions_12m": 0,
+        "prior_ed_visits_12m": 0,
+        "discharge_disposition": "Home with self-care advice",
+        "n_discharge_medications": 3,
+        "followup_scheduled": "Y",
+        "hb_g_dl": 12.4,
+        "creatinine_mg_dl": 0.78,
+        "wbc_10e9_l": 7.3,
+        "expected_profile": "general_surgical"
+      }
+    },
+    {
+      "id": "EVAL_RESP_05",
+      "layout": "2col_cardiac",
+      "category": "Respiratory",
+      "files": [
+        "eval_05_resp.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-105",
+        "encounter_id": "IPD-EVAL-105",
+        "admit_date": "2025-12-05",
+        "discharge_date": "2025-12-11",
+        "age": 69,
+        "sex": "M",
+        "payer_type": "PM-JAY (Ayushman Bharat)",
+        "admission_type": "Emergency",
+        "department": "Pulmonary Medicine",
+        "primary_dx_code": "J44.1",
+        "secondary_dx_codes": "I10",
+        "n_secondary_dx": 1,
+        "length_of_stay_days": 6,
+        "prior_admissions_6m": 2,
+        "prior_admissions_12m": 3,
+        "prior_ed_visits_12m": 4,
+        "days_since_last_discharge": 35.0,
+        "discharge_disposition": "Home",
+        "n_discharge_medications": 5,
+        "followup_scheduled": "Y",
+        "hb_g_dl": 13.1,
+        "creatinine_mg_dl": 1.1,
+        "sodium_mmol_l": 135.0,
+        "potassium_mmol_l": 4.0,
+        "wbc_10e9_l": 12.8,
+        "expected_profile": "respiratory"
+      }
+    },
+    {
+      "id": "EVAL_INCOMPLETE_06",
+      "layout": "incomplete_partial",
+      "category": "Incomplete Documentation",
+      "files": [
+        "eval_06_incomplete.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-106",
+        "encounter_id": "IPD-EVAL-106",
+        "admit_date": "2025-12-08",
+        "discharge_date": "2025-12-11",
+        "age": 41,
+        "sex": "M",
+        "department": "General Medicine",
+        "primary_dx_code": "A97.0",
+        "length_of_stay_days": 3,
+        "discharge_disposition": "LAMA / DAMA (left against medical advice)",
+        "must_be_missing": [
+          "hb_g_dl",
+          "creatinine_mg_dl",
+          "hba1c_pct",
+          "prior_admissions_6m",
+          "n_discharge_medications",
+          "followup_scheduled"
+        ],
+        "expected_profile": "general_medical"
+      }
+    },
+    {
+      "id": "EVAL_UNSEEN_LETTER_08",
+      "layout": "free_prose_letter",
+      "category": "Unseen Narrative Letter",
+      "files": [
+        "eval_08_unseen_letter.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-108",
+        "encounter_id": "IPD-EVAL-108",
+        "admit_date": "2025-11-14",
+        "discharge_date": "2025-11-21",
+        "age": 67,
+        "sex": "M",
+        "payer_type": "Private insurance",
+        "admission_type": "Emergency",
+        "department": "General Medicine",
+        "primary_dx_code": "I50.0",
+        "secondary_dx_codes": "E11,I10,N18.3",
+        "n_secondary_dx": 3,
+        "length_of_stay_days": 7,
+        "prior_admissions_6m": 1,
+        "prior_admissions_12m": 2,
+        "discharge_disposition": "Home",
+        "n_discharge_medications": 7,
+        "followup_scheduled": "Y",
+        "hb_g_dl": 9.9,
+        "creatinine_mg_dl": 1.79,
+        "wbc_10e9_l": 11.0,
+        "expected_profile": "cardiac"
+      }
+    },
+    {
+      "id": "EVAL_UNSEEN_AMBIG_UNIT_09",
+      "layout": "incomplete_partial",
+      "category": "Oncology (Day Care)",
+      "files": [
+        "eval_09_oncology_partial.pdf"
+      ],
+      "truth": {
+        "patient_id": "UHID-EVAL-109",
+        "encounter_id": "IPD-EVAL-109",
+        "admit_date": "2025-12-12",
+        "discharge_date": "2025-12-13",
+        "age": 52,
+        "sex": "F",
+        "department": "Oncology (Day Care)",
+        "primary_dx_code": "Z51.1",
+        "length_of_stay_days": 1,
+        "discharge_disposition": "Home",
+        "must_be_missing": [
+          "hb_g_dl",
+          "creatinine_mg_dl",
+          "hba1c_pct",
+          "n_discharge_medications"
+        ],
+        "expected_profile": "general_medical"
+      }
+    }
+  ]
+}

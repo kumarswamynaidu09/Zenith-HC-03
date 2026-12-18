@@ -230,6 +230,7 @@ class CareAppDB:
 
                 CREATE TABLE IF NOT EXISTS document_extractions (
                     draft_id TEXT PRIMARY KEY,
+                    batch_id TEXT,
                     encounter_id TEXT,
                     entity_patient_id TEXT,
                     status TEXT NOT NULL,
@@ -239,6 +240,7 @@ class CareAppDB:
                     missing_mandatory_json TEXT NOT NULL,
                     missing_optional_json TEXT NOT NULL,
                     validation_json TEXT NOT NULL,
+                    extras_json TEXT NOT NULL DEFAULT '{}',
                     confirmed_record_json TEXT,
                     confirmation_note TEXT,
                     created_by TEXT NOT NULL,
@@ -299,6 +301,13 @@ class CareAppDB:
             if "onboarding_batch_id" not in existing_cols:
                 conn.execute("ALTER TABLE encounters_index ADD COLUMN onboarding_batch_id TEXT")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_enc_pathway ON encounters_index(source_pathway)")
+            doc_ext_cols = {
+                str(r[1]) for r in conn.execute("PRAGMA table_info(document_extractions)").fetchall()
+            }
+            if "batch_id" not in doc_ext_cols:
+                conn.execute("ALTER TABLE document_extractions ADD COLUMN batch_id TEXT")
+            if "extras_json" not in doc_ext_cols:
+                conn.execute("ALTER TABLE document_extractions ADD COLUMN extras_json TEXT NOT NULL DEFAULT '{}'")
 
             from h3_readmission.wearables.storage_ext import init_wearable_schema
 

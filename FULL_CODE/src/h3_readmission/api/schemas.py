@@ -176,8 +176,13 @@ class PdfConfirmRequest(BaseModel):
     confirm: bool
     fields: SinglePatientRegisterRequest
     resolved_conflicts: dict[str, Any] = Field(default_factory=dict)
+    resolve_ambiguous_identity: bool = False
     enroll_for_recovery: bool = False
     note: str = Field("", max_length=500)
+
+
+class PdfBatchConfirmRequest(BaseModel):
+    items: list[PdfConfirmRequest] = Field(..., min_length=1, max_length=25)
 
 
 class EnrollmentRevokeRequest(BaseModel):

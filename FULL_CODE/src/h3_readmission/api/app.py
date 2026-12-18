@@ -35,6 +35,7 @@ from h3_readmission.api.schemas import (
     InterventionActionRequest,
     LoginRequest,
     LoginResponse,
+    PdfBatchConfirmRequest,
     PdfConfirmRequest,
     PostDischargeOutcomeRequest,
     ShadowRetrainRequest,
@@ -105,7 +106,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PUT", "PATCH"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -484,10 +485,132 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             confirm=body.confirm,
             fields=body.fields.model_dump(),
             resolved_conflicts=body.resolved_conflicts,
+            resolve_ambiguous_identity=body.resolve_ambiguous_identity,
             enroll_for_recovery=body.enroll_for_recovery,
             note=body.note,
             actor=user["sub"],
             actor_role=user["role"],
+        )
+
+    @app.post("/api/v1/onboarding/pdf/extract-batch", tags=["Documents & PDF Onboarding"])
+    @app.post("/api/v1/documents/extract-batch", tags=["Documents & PDF Onboarding"])
+    async def extract_pdf_batch(
+        files: list[UploadFile] = File(...),
+        document_types: str | None = Form(None),
+        user: dict = Depends(require_permission("documents:write")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        from h3_readmission.pdf_ingestion import (
+            MAX_MULTI_PATIENT_BATCH_BYTES,
+            MAX_MULTI_PATIENT_FILES,
+            MAX_PDF_FILE_BYTES,
+        )
+
+        if len(files) > MAX_MULTI_PATIENT_FILES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Maximum {MAX_MULTI_PATIENT_FILES} PDF files allowed per batch.",
+            )
+        parsed_types: list[str] = []
+        if document_types:
+            raw_dt = document_types.strip()
+            if raw_dt.startswith("["):
+                try:
+                    loaded = json.loads(raw_dt)
+                    parsed_types = [str(x) for x in loaded] if isinstance(loaded, list) else []
+                except json.JSONDecodeError as exc:
+                    raise HTTPException(status_code=400, detail=f"Invalid document_types JSON: {exc}") from exc
+            else:
+                parsed_types = [t.strip() for t in raw_dt.split(",") if t.strip()]
+
+        payloads: list[tuple[str, bytes, str]] = []
+        total_bytes = 0
+        for idx, f in enumerate(files):
+            remaining_bytes = MAX_MULTI_PATIENT_BATCH_BYTES - total_bytes
+            raw = await f.read(min(MAX_PDF_FILE_BYTES, remaining_bytes) + 1)
+            if len(raw) > MAX_PDF_FILE_BYTES:
+                payloads.append((f.filename or f"document_{idx + 1}.pdf", raw, "auto"))
+                continue
+            total_bytes += len(raw)
+            if total_bytes > MAX_MULTI_PATIENT_BATCH_BYTES:
+                raise HTTPException(status_code=413, detail="Total PDF batch upload exceeds 50 MB limit.")
+            dtype = parsed_types[idx] if idx < len(parsed_types) else "auto"
+            payloads.append((f.filename or f"document_{idx + 1}.pdf", raw, dtype))
+
+        return svc.extract_pdf_batch(
+            payloads,
+            actor=user["sub"],
+            actor_role=user["role"],
+        )
+
+    @app.post("/api/v1/onboarding/pdf/confirm-batch", tags=["Documents & PDF Onboarding"])
+    @app.post("/api/v1/documents/confirm-batch", tags=["Documents & PDF Onboarding"])
+    def confirm_pdf_batch_endpoint(
+        body: PdfBatchConfirmRequest,
+        user: dict = Depends(require_permission("documents:write")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        items = [
+            {
+                "draft_id": it.draft_id,
+                "confirm": it.confirm,
+                "fields": it.fields.model_dump(),
+                "resolved_conflicts": it.resolved_conflicts,
+                "resolve_ambiguous_identity": it.resolve_ambiguous_identity,
+                "enroll_for_recovery": it.enroll_for_recovery,
+                "note": it.note,
+            }
+            for it in body.items
+        ]
+        return svc.confirm_pdf_batch(items=items, actor=user["sub"], actor_role=user["role"])
+
+    @app.get("/api/v1/onboarding/pdf/drafts/{draft_id}/documents/{document_id}/content", tags=["Documents & PDF Onboarding"])
+    def get_pdf_document_content(
+        draft_id: str,
+        document_id: str,
+        _: dict = Depends(require_permission("documents:read")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> Response:
+        raw, fname = svc.get_pdf_document_bytes(draft_id, document_id)
+        safe_name = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in fname)
+        return Response(
+            content=raw,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{safe_name}"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    @app.delete("/api/v1/onboarding/pdf/drafts/{draft_id}/documents/{document_id}", tags=["Documents & PDF Onboarding"])
+    def purge_pdf_document_preview(
+        draft_id: str,
+        document_id: str,
+        user: dict = Depends(require_permission("documents:write")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        return svc.delete_pdf_document_preview(draft_id, document_id, user["sub"], user["role"])
+
+    @app.get("/api/v1/onboarding/pdf/drafts/{draft_id}/export.json", tags=["Documents & PDF Onboarding"])
+    def export_pdf_draft_json(
+        draft_id: str,
+        _: dict = Depends(require_permission("documents:read")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        payload, _ = svc.export_pdf_draft_structured(draft_id)
+        return payload
+
+    @app.get("/api/v1/onboarding/pdf/drafts/{draft_id}/export.csv", tags=["Documents & PDF Onboarding"])
+    def export_pdf_draft_csv(
+        draft_id: str,
+        _: dict = Depends(require_permission("documents:read")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> Response:
+        _, csv_text = svc.export_pdf_draft_structured(draft_id)
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{draft_id}_structured.csv"'},
         )
 
     @app.post("/api/v1/integrations/discharges", tags=["Hospital Integration API"])
