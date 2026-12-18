@@ -1,12 +1,12 @@
 import React from "react";
 
-/** Lumera geometric mark: 3 overlapping discs in Botanical Light palette */
+/** Lumera geometric mark: 3 overlapping discs in theme colors */
 export const BrandLogo: React.FC<{ size?: number }> = ({ size = 30 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <circle cx="13" cy="14" r="7.5" fill="#98AA9D" fillOpacity="0.65" />
-    <circle cx="19.5" cy="14" r="7.5" fill="#B3C9D6" fillOpacity="0.72" />
-    <circle cx="16.2" cy="19.5" r="7.5" fill="#697C70" fillOpacity="0.82" />
-    <circle cx="16.2" cy="15.8" r="2.2" fill="#F2EFE2" />
+    <circle cx="13" cy="14" r="7.5" fill="var(--chart-teal)" fillOpacity="0.65" />
+    <circle cx="19.5" cy="14" r="7.5" fill="var(--chart-blue)" fillOpacity="0.72" />
+    <circle cx="16.2" cy="19.5" r="7.5" fill="var(--mint)" fillOpacity="0.82" />
+    <circle cx="16.2" cy="15.8" r="2.2" fill="var(--canvas)" />
   </svg>
 );
 
@@ -29,7 +29,7 @@ export const CapacityRing: React.FC<{
           cy="48"
           r={r}
           fill="none"
-          stroke="#697C70"
+          stroke="var(--mint)"
           strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={circ}
@@ -37,10 +37,10 @@ export const CapacityRing: React.FC<{
           transform="rotate(-90 48 48)"
           style={{ transition: "stroke-dashoffset 0.55s ease" }}
         />
-        <text x="48" y="46" textAnchor="middle" fontSize="18" fontWeight="600" fill="#2D3536" className="num">
+        <text x="48" y="46" textAnchor="middle" fontSize="18" fontWeight="600" fill="var(--ink)" className="num">
           {selected}
         </text>
-        <text x="48" y="61" textAnchor="middle" fontSize="11" fontWeight="500" fill="#697C70">
+        <text x="48" y="61" textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--mint)">
           of {capacity}
         </text>
       </svg>
@@ -59,10 +59,10 @@ export const RiskSpectrumBar: React.FC<{
   bins: { bin: string; cnt: number }[];
 }> = ({ bins }) => {
   const total = Math.max(1, bins.reduce((a, b) => a + b.cnt, 0));
-  const palette = ["#B3C9D6", "#98AA9D", "#697C70", "#8B6228", "#9E3B3B"];
+  const palette = ["var(--chart-blue)", "var(--chart-teal)", "var(--mint)", "var(--warn)", "var(--chart-red)"];
   return (
     <div>
-      <div style={{ display: "flex", height: 9, borderRadius: 6, overflow: "hidden", background: "rgba(45, 53, 54, 0.08)", gap: 2 }}>
+      <div style={{ display: "flex", height: 9, borderRadius: 6, overflow: "hidden", background: "var(--chart-grid)", gap: 2 }}>
         {bins.map((b, i) => (
           <div
             key={b.bin}
@@ -101,7 +101,7 @@ export const WeeklyTrendChart: React.FC<{
         {[0.25, 0.5, 0.75, 1].map((frac) => {
           const y = Math.round(h - 24 - frac * (h - 40));
           return (
-            <line key={frac} x1="0" y1={y} x2={w} y2={y} stroke="rgba(45, 53, 54, 0.08)" strokeWidth="1" />
+            <line key={frac} x1="0" y1={y} x2={w} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
           );
         })}
         {weeks.map((wk, idx) => {
@@ -117,12 +117,12 @@ export const WeeklyTrendChart: React.FC<{
                 width={barW}
                 height={barH}
                 rx="3"
-                fill={isSel ? "#697C70" : "#B3C9D6"}
+                fill={isSel ? "var(--mint)" : "var(--chart-blue)"}
               >
                 <title>{`${wk.week}: ${wk.n_unique_entities} unique patients, ${wk.n_escalations} escalations`}</title>
               </rect>
               {idx % 5 === 0 || isSel ? (
-                <text x={x + barW / 2} y={h - 6} textAnchor="middle" fontSize="10" fill={isSel ? "#2D3536" : "#626E6F"} className="mono">
+                <text x={x + barW / 2} y={h - 6} textAnchor="middle" fontSize="10" fill={isSel ? "var(--ink)" : "var(--chart-axis)"} className="mono">
                   {wk.week.slice(5)}
                 </text>
               ) : null}
