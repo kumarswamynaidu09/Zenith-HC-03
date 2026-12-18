@@ -140,7 +140,8 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
   .app-shell .topbar .select { max-width: 54%; font-size: 12px; padding: 8px; }
   .app-shell .staff-profile { padding-left: 0; border: none; }
   .staff-profile > span,.app-shell .week-icon { display: none; }
-  .app-shell .topbar-right .btn { margin-left: auto; }
+  .app-shell .topbar-right .btn { margin-left: auto; padding: 8px; }
+  .app-shell .topbar-right .btn span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .flow-menu > div { left: 0; right: auto; }
   .app-shell .page-desc { font-size: 13px; }
   .app-shell .kpi-card { padding: 14px; }
@@ -172,8 +173,7 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
 .app-shell[data-screen=dashboard] .kpi-card:nth-child(3) svg { color: var(--warn); }
 .app-shell[data-screen=dashboard] .kpi-card:last-child svg { color: var(--mint); }
 .capacity-detail { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.capacity-detail svg { width: 58px; height: 58px; }
-.capacity-detail > div:last-child > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.capacity-detail svg { width: 67px; height: 67px; }
 .overview-charts { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(300px,1fr); gap: 18px; }
 .weekly-volume { display: flex; flex-direction: column; justify-content: space-between; }
 .weekly-volume .panel-sub { margin: 5px 0; }
@@ -202,6 +202,7 @@ body:has(.app-shell) .modal-center > :first-child { background: var(--surface); 
 /* Authentication */
 .staff-login { background: linear-gradient(160deg,#e7f6ef,#fbfcfa 48%,#dbeee9); }
 .staff-login .login-crowd { opacity: .45; }
+.staff-login .login-content { padding-bottom: max(120px,10vw); }
 .staff-login .credentials { background: white; overflow: hidden; position: relative; }
 .staff-login .credentials::after {
   content: ""; display: block; margin: 20px -28px -28px; height: 165px;
@@ -266,4 +267,34 @@ body:has(.app-shell) .modal-center > :first-child .btn { flex-shrink: 0; }
   .app-shell .section-navigation > div:last-child .btn { flex: 1 1 140px; }
   .app-shell .section-navigation > div:last-child .btn svg { flex-shrink: 0; }
   .app-shell .glass-subtle label:has(input[type=date]) { flex-wrap: wrap; }
+}
+
+.app-shell .journey-rail { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.app-shell .journey-step {
+  display: grid; grid-template-rows: auto auto 1fr; align-items: start; align-content: start;
+  justify-content: stretch; gap: 4px; padding: 16px; border-radius: 15px; box-shadow: var(--depth);
+}
+.app-shell .journey-step.active { background: var(--selected); border-color: var(--mint); }
+.app-shell .journey-step .num { font: 650 27px/1.2 var(--font-display) !important; }
+.app-shell .journey-step:nth-child(5) .num { color: var(--danger); }
+.app-shell .journey-step:last-child .num { color: var(--mint); }
+.app-shell .workspace-stack > .banner { margin-bottom: 0; }
+.comparison-bar { width: 100%; height: 5px; background: var(--line); border-radius: 10px; overflow: hidden; margin-top: 6px; }
+.comparison-bar span { display: block; height: 100%; border-radius: inherit; background: var(--chart-teal); }
+td:nth-child(even) .comparison-bar span { background: var(--chart-blue); }
+.model-steps { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+.model-steps > div { background: var(--raised); padding: 14px; font-size: 12px; font-weight: 600; border-radius: 12px; }
+.model-steps b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--selected); color: var(--mint); margin-bottom: 9px; }
+@media(max-width:1380px) {
+  .app-shell .journey-rail { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:820px) {
+  .app-shell .journey-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .model-steps { display: flex; flex-direction: column; }
+  .model-steps > div { display: flex; gap: 12px; align-items: center; padding: 10px; }
+  .model-steps b { margin: 0; flex-shrink: 0; }
+}
+@media(max-width:390px) {
+  .app-shell .staff-profile { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .app-shell .topbar-right .badge { max-width: 42%; }
 }

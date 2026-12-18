@@ -305,12 +305,14 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               className="btn btn-sm"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={() => {
                 logout();
                 navigate("/signin");
               }}
             >
-              <LogOut size={13} /> Sign out
+              <LogOut size={15} /><span>Sign out</span>
             </button>
           </div>
         </header>
@@ -322,7 +324,16 @@ export const AppShell: React.FC<AppShellProps> = ({
               <p className="page-desc">{description}</p>
             </div>
           </div>
-          <details className="flow-menu" key={location.pathname}>
+          <details className="flow-menu" key={location.pathname}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}>
             <summary className="btn"><Route size={16} />Care workflow<ChevronDown size={14} /></summary>
             <div>
               {flowStages.map(st => {
