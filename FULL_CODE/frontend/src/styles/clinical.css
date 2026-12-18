@@ -1,58 +1,103 @@
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
 :root {
-  /* Lumera Botanical Light Palette — Strict 5-Color System */
-  --eucalyptus: #98aa9d;
-  --mist: #b3c9d6;
-  --plaster: #f2efe2;
-  --soot: #2d3536;
-  --moss: #697c70;
+  color-scheme: dark;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --canvas: #090e12;
+  --surface: #10191e;
+  --raised: #16272a;
+  --line: #263238;
+  --ink: #edf3f0;
+  --secondary: #cbd5e1;
+  --muted: #9aaeb0;
+  --mint: #a2dfc3;
+  --on-mint: #173a2c;
+  --danger: #fda4af;
+  --warn: #edbc74;
+  --chart-teal: #8bd8c1;
+  --chart-blue: #91b9ee;
+  --chart-violet: #bba5e7;
+  --chart-red: #df8f95;
+  --chart-grid: #c8e1e52b;
+  --chart-axis: #94a3b8;
+  --chrome: linear-gradient(180deg, white, #f8fafc 20%, #cbd5e1 55%, #94a3b8 80%, #e2e8f0);
+  --glass: linear-gradient(135deg, #ffffff29, #94a3b814 35%, #ffffff0a 65%, #ffffff24);
+  --metric: linear-gradient(155deg, #1a2227, #0b1115 78%);
+  --shadow-elevated: 0 12px 40px #0006;
+  --sharp-line: #ffffff30;
+}
 
-  /* Light Variations & Glass Surfaces */
-  --plaster-light: #f8f6ee;
-  --plaster-card: rgba(255, 255, 255, 0.76);
-  --plaster-solid: #fcfbf7;
-  --mist-soft: rgba(179, 201, 214, 0.22);
-  --eucalyptus-soft: rgba(152, 170, 157, 0.18);
+:root[data-theme="light"], .staff-login {
+  color-scheme: light;
+  --canvas: #f3f6f7;
+  --surface: #fff;
+  --raised: #eaf0f2;
+  --line: #cbd7dc;
+  --ink: #182b35;
+  --secondary: #354d59;
+  --muted: #526773;
+  --mint: #267956;
+  --on-mint: white;
+  --danger: #b3273b;
+  --warn: #875305;
+  --chart-teal: #15816d;
+  --chart-blue: #4e72b6;
+  --chart-violet: #8165b3;
+  --chart-red: #b55565;
+  --chart-grid: #d7e1e5;
+  --chart-axis: #657a84;
+  --chrome: linear-gradient(180deg, #152d38, #415969);
+  --glass: linear-gradient(160deg, #fff, #edf3f4);
+  --metric: var(--glass);
+  --shadow-elevated: 0 6px 18px #1e414b1a;
+  --sharp-line: #cbd7dc;
+}
 
-  --paper-bg: var(--plaster);
-  --paper-sidebar: rgba(248, 246, 238, 0.88);
-  --paper-subtle: var(--plaster-light);
-  --paper-surface: var(--plaster-card);
-  --paper-solid: var(--plaster-solid);
-
-  --ink-primary: var(--soot);
-  --ink-secondary: #485354;
-  --ink-muted: #626e6f;
-
-  --accent: var(--moss);
-  --accent-hover: #56685d;
-  --accent-light: var(--eucalyptus);
-  --accent-soft: var(--eucalyptus-soft);
-  --accent-border: rgba(105, 124, 112, 0.30);
-
-  --hairline: rgba(45, 53, 54, 0.10);
-  --hairline-strong: rgba(45, 53, 54, 0.18);
-
-  --danger: #9e3b3b;
-  --danger-bg: #fbf1f0;
-  --warn: #8b6228;
-  --warn-bg: #faf4e6;
-  --ok: var(--moss);
-  --ok-bg: rgba(152, 170, 157, 0.20);
-
-  /* Radii & Shadows */
-  --radius-panel: 16px;
-  --radius-card: 12px;
+:root, .staff-login {
+  --soot: var(--ink);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--secondary);
+  --ink-muted: var(--muted);
+  --plaster: var(--canvas);
+  --plaster-card: var(--surface);
+  --plaster-solid: var(--surface);
+  --plaster-light: var(--raised);
+  --paper-solid: var(--surface);
+  --paper-subtle: var(--raised);
+  --paper-bg: var(--canvas);
+  --paper-sidebar: var(--surface);
+  --paper-surface: var(--surface);
+  --eucalyptus: var(--chart-teal);
+  --mist: var(--chart-blue);
+  --moss: var(--mint);
+  --hairline: var(--line);
+  --hairline-strong: var(--sharp-line);
+  --accent: var(--mint);
+  --accent-hover: var(--chart-teal);
+  --accent-light: var(--mint);
+  --accent-border: color-mix(in srgb, var(--mint) 38%, transparent);
+  --accent-soft: color-mix(in srgb, var(--mint) 10%, transparent);
+  --mist-soft: color-mix(in srgb, var(--chart-blue) 11%, transparent);
+  --eucalyptus-soft: var(--accent-soft);
+  --danger-bg: color-mix(in srgb, var(--danger) 11%, transparent);
+  --warn-bg: color-mix(in srgb, var(--warn) 11%, transparent);
+  --ok: var(--mint);
+  --ok-bg: var(--accent-soft);
+  --teal-50: var(--accent-soft);
+  --teal-100: var(--accent-border);
+  --teal-600: var(--chart-teal);
+  --teal-700: var(--mint);
+  --apple-surface-subtle: var(--raised);
+  --radius-sm: 8px;
   --radius-control: 9px;
-
-  --shadow-subtle: 0 2px 8px rgba(45, 53, 54, 0.04), 0 10px 26px rgba(45, 53, 54, 0.04);
-  --shadow-elevated: 0 14px 36px rgba(45, 53, 54, 0.09), 0 4px 12px rgba(45, 53, 54, 0.04);
-  --shadow-drawer: -14px 0 42px rgba(45, 53, 54, 0.14);
-
-  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  /* Backward-compatible semantic aliases (all light-mode) */
+  --radius-card: 16px;
+  --radius-panel: 18px;
+  --shadow-subtle: inset 0 1px 0 #ffffff08;
+  --shadow-drawer: 0 24px 100px #0008;
   --navy-deep: var(--soot);
   --navy-slate: var(--moss);
   --steel: var(--moss);
