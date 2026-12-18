@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Copy,
   Download,
@@ -18,6 +20,7 @@ import {
 import { apiRequest, getStoredToken } from "../api/client";
 import type { PatientListItem } from "../api/types";
 import { PdfIntakeWorkspace } from "../components/PdfIntakeWorkspace";
+import { isPathAllowedForRole, useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 interface UploadHistoryEntry {
@@ -124,6 +127,8 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
   selectedWeek,
   onWeekChange,
 }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { pushToast } = useToast();
   const qc = useQueryClient();
 
@@ -321,7 +326,12 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
       {/* TAB 1: INTELLIGENT PDF UPLOAD WORKFLOW */}
       {tab === "pdf" && (
         <PdfIntakeWorkspace
+          selectedWeek={selectedWeek}
           onWeekChange={onWeekChange}
+          onJumpToCallList={(wk) => {
+            if (wk && onWeekChange) onWeekChange(wk);
+            navigate("/call-list");
+          }}
           onEncounterScored={(pat) => {
             if (!pat?.encounter_id) return;
             setEnrollEncounterId(pat.encounter_id);
@@ -507,6 +517,18 @@ export const RegistrationPage: React.FC<{ selectedWeek: string; onWeekChange?: (
                 {csvResult.invalid_rows > 0 && (
                   <div style={{ color: "var(--warn)", fontSize: 11.5 }}>
                     Skipped {csvResult.invalid_rows} invalid/duplicate rows.
+                  </div>
+                )}
+                {isPathAllowedForRole(user?.role, "/call-list") && (
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => navigate("/call-list")}
+                    >
+                      <span>Open Call List ({(csvResult.weeks_touched || [targetDischargeDate])[0]})</span>
+                      <ArrowRight size={13} />
+                    </button>
                   </div>
                 )}
               </div>

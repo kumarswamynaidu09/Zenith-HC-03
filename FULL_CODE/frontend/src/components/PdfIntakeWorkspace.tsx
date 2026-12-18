@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowRight,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -10,17 +12,21 @@ import {
   FileText,
   Layers,
   QrCode,
+  Scissors,
   ShieldAlert,
   Sparkles,
   Upload,
 } from "lucide-react";
 import { apiRequest, getStoredToken } from "../api/client";
+import { isPathAllowedForRole, useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 interface PdfIntakeWorkspaceProps {
+  selectedWeek?: string;
   onEncounterScored?: (scoredPayload: any) => void;
   onJumpToEnrollment?: (encounterId: string) => void;
   onWeekChange?: (week: string) => void;
+  onJumpToCallList?: (week?: string) => void;
 }
 
 const MANDATORY_FIELDS = new Set([
@@ -106,10 +112,13 @@ function sanitizeConfirmPayload(
 }
 
 export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
+  selectedWeek,
   onEncounterScored,
   onJumpToEnrollment,
   onWeekChange,
+  onJumpToCallList,
 }) => {
+  const { user } = useAuth();
   const { pushToast } = useToast();
   const qc = useQueryClient();
 
@@ -119,6 +128,9 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [previewNote, setPreviewNote] = useState<string>("");
+  const [targetDischargeDate, setTargetDischargeDate] = useState<string>(selectedWeek || "2025-12-22");
+  const [assignToSelectedDate, setAssignToSelectedDate] = useState<boolean>(true);
+  const [lastSyncedInfo, setLastSyncedInfo] = useState<{ count: number; week: string; encounters: string[] } | null>(null);
 
   // Per-draft edits, conflict resolutions, identity flags, and confirmed ML results
   const [editsByDraft, setEditsByDraft] = useState<Record<string, Record<string, string>>>({});
@@ -222,6 +234,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
       setAmbigResolvedByDraft({});
       setScoredByDraft({});
       setCollapsedSections({});
+      setLastSyncedInfo(null);
       const firstId = data?.drafts?.[0]?.draft_id || null;
       setSelectedDraftId(firstId);
       const sum = data?.summary || {};
@@ -233,6 +246,36 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
     onError: (err: Error) => {
       pushToast(err.message, "error");
     },
+  });
+
+  const splitDraftMut = useMutation({
+    mutationFn: async (draftId: string) => {
+      return apiRequest<any>(`/api/v1/onboarding/pdf/drafts/${encodeURIComponent(draftId)}/split`, {
+        method: "POST",
+      });
+    },
+    onSuccess: (splitRes) => {
+      const splitDrafts = splitRes?.drafts || [];
+      setBatchResult((prev: any) => {
+        const prevFailed = prev?.failed_documents || [];
+        return {
+          ...splitRes,
+          failed_documents: [...prevFailed, ...(splitRes?.failed_documents || [])],
+        };
+      });
+      setEditsByDraft({});
+      setConflictsByDraft({});
+      setIdentityConfirmedByDraft({});
+      setAmbigResolvedByDraft({});
+      setScoredByDraft({});
+      setCollapsedSections({});
+      setSelectedDraftId(splitDrafts[0]?.draft_id || null);
+      pushToast(
+        `Separated multi-patient PDF into ${splitDrafts.length} individual patient record(s). Ready to send to Call List!`,
+        "ok"
+      );
+    },
+    onError: (err: Error) => pushToast(err.message, "error"),
   });
 
   const confirmSingleMut = useMutation({
@@ -252,6 +295,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
           resolved_conflicts: conflictsByDraft[did] || {},
           resolve_ambiguous_identity: Boolean(ambigResolvedByDraft[did]),
           enroll_for_recovery: enrollMonitoring,
+          target_discharge_date: assignToSelectedDate && targetDischargeDate.trim() ? targetDischargeDate.trim() : null,
           note: "Confirmed via Lumera adaptive PDF clinical review",
         }),
       });
@@ -260,16 +304,22 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
       const did = data.draft_id;
       setScoredByDraft((prev) => ({ ...prev, [did]: data }));
       const pat = data?.patients?.[0];
+      const wk = pat?.discharge_week_start || targetDischargeDate;
       if (pat?.discharge_week_start && onWeekChange) {
         onWeekChange(pat.discharge_week_start);
+      }
+      if (pat?.encounter_id) {
+        setLastSyncedInfo({ count: 1, week: wk, encounters: [pat.encounter_id] });
       }
       onEncounterScored?.(pat || data);
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["patients"] });
       qc.invalidateQueries({ queryKey: ["weeks"] });
+      qc.invalidateQueries({ queryKey: ["worklists"] });
+      qc.invalidateQueries({ queryKey: ["interventions"] });
       qc.invalidateQueries({ queryKey: ["reg-patient-search"] });
       pushToast(
-        `Encounter ${pat?.encounter_id} verified & scored by CatBoost (${((pat?.calibrated_risk_score ?? 0) * 100).toFixed(1)}%)`,
+        `Encounter ${pat?.encounter_id} scored (${((pat?.calibrated_risk_score ?? 0) * 100).toFixed(1)}%) & sent directly to Call List (${wk})`,
         "ok"
       );
     },
@@ -278,6 +328,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
 
   const confirmBatchMut = useMutation({
     mutationFn: async (readyDrafts: any[]) => {
+      const targetIso = assignToSelectedDate && targetDischargeDate.trim() ? targetDischargeDate.trim() : null;
       const items = readyDrafts.map((d) => ({
         draft_id: d.draft_id,
         confirm: true,
@@ -285,6 +336,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
         resolved_conflicts: conflictsByDraft[d.draft_id] || {},
         resolve_ambiguous_identity: Boolean(ambigResolvedByDraft[d.draft_id]),
         enroll_for_recovery: enrollMonitoring,
+        target_discharge_date: targetIso,
         note: "Batch confirmed via Lumera adaptive PDF workflow",
       }));
       return apiRequest<any>("/api/v1/onboarding/pdf/confirm-batch", {
@@ -294,20 +346,30 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
     },
     onSuccess: (res) => {
       const nextScored: Record<string, any> = { ...scoredByDraft };
+      const encs: string[] = [];
+      let wkOut = targetDischargeDate;
       (res.succeeded || []).forEach((s: any) => {
         if (s.draft_id) nextScored[s.draft_id] = s;
+        const pat = s.patients?.[0];
+        if (pat?.encounter_id) encs.push(pat.encounter_id);
+        if (pat?.discharge_week_start) wkOut = pat.discharge_week_start;
+        if (pat) onEncounterScored?.(pat);
       });
       setScoredByDraft(nextScored);
-      const firstPat = res.succeeded?.[0]?.patients?.[0];
-      if (firstPat?.discharge_week_start && onWeekChange) {
-        onWeekChange(firstPat.discharge_week_start);
+      if (wkOut && onWeekChange) {
+        onWeekChange(wkOut);
+      }
+      if (encs.length > 0) {
+        setLastSyncedInfo({ count: encs.length, week: wkOut, encounters: encs });
       }
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["patients"] });
       qc.invalidateQueries({ queryKey: ["weeks"] });
+      qc.invalidateQueries({ queryKey: ["worklists"] });
+      qc.invalidateQueries({ queryKey: ["interventions"] });
       qc.invalidateQueries({ queryKey: ["reg-patient-search"] });
       pushToast(
-        `Batch complete: ${res.confirmed_count ?? 0} patient(s) scored by ML, ${res.failed_count ?? 0} failed`,
+        `Sent ${res.confirmed_count ?? 0} PDF patient(s) directly to Call List (${wkOut})${res.failed_count > 0 ? `, ${res.failed_count} failed` : ""}`,
         res.failed_count > 0 ? "info" : "ok"
       );
     },
@@ -363,7 +425,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
       const payload = sanitizeConfirmPayload(d, editsByDraft[d.draft_id] || {}, conflictsByDraft[d.draft_id] || {});
       return Boolean(
         payload.admit_date &&
-          payload.discharge_date &&
+          (payload.discharge_date || (assignToSelectedDate && targetDischargeDate.trim())) &&
           Number.isFinite(payload.age) &&
           payload.age >= 18 &&
           payload.sex &&
@@ -372,7 +434,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
           payload.discharge_disposition
       );
     });
-  }, [drafts, scoredByDraft, conflictsByDraft, editsByDraft]);
+  }, [drafts, scoredByDraft, conflictsByDraft, editsByDraft, assignToSelectedDate, targetDischargeDate]);
 
   const activeDraftScored = activeDraft ? scoredByDraft[activeDraft.draft_id] : null;
   const activePatScored = activeDraftScored?.patients?.[0] || null;
@@ -388,7 +450,7 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               Upload discharge summaries, pathology lab sheets, surgical notes, or prescriptions (1 patient or multi-patient batch). Extracted strictly via <code>pdfplumber</code> + <code>pypdf</code> with full page provenance.
             </p>
           </div>
-          {readyDraftsForBatch.length > 1 && (
+          {readyDraftsForBatch.length >= 1 && (
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -398,12 +460,79 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               <Layers size={14} />
               <span>
                 {confirmBatchMut.isPending
-                  ? "Confirming Batch..."
-                  : `Confirm All Ready (${readyDraftsForBatch.length}) & Score`}
+                  ? "Scoring & Syncing to Call List..."
+                  : `Confirm ${readyDraftsForBatch.length > 1 ? `All Ready (${readyDraftsForBatch.length})` : "Ready Record"} & Send to Call List`}
               </span>
             </button>
           )}
         </div>
+
+        {/* Step 1: Target Discharge Date selector (mirrors CSV Upload & Sync) */}
+        <div
+          className="glass-subtle"
+          style={{
+            padding: "10px 14px",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 14,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+            <Calendar size={14} style={{ color: "var(--teal-700)" }} />
+            <span style={{ fontWeight: 600 }}>1. Target Discharge Date (Call List Week):</span>
+            <input
+              type="date"
+              className="input mono"
+              style={{ width: 165, padding: "4px 8px", fontSize: 12.5 }}
+              value={targetDischargeDate}
+              onChange={(e) => setTargetDischargeDate(e.target.value)}
+              aria-label="PDF Target Discharge Date"
+            />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: "var(--ink-secondary)" }}>
+            <input
+              type="checkbox"
+              checked={assignToSelectedDate}
+              onChange={(e) => setAssignToSelectedDate(e.target.checked)}
+            />
+            <span>Route all confirmed PDF patients directly to this date&apos;s Call List (uncheck to keep each PDF&apos;s own date)</span>
+          </label>
+        </div>
+
+        {lastSyncedInfo && (
+          <div
+            className="glass-accent"
+            style={{
+              padding: "10px 14px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 10,
+              borderColor: "rgba(40, 124, 120, 0.45)",
+            }}
+          >
+            <div style={{ fontSize: 12.5, display: "flex", alignItems: "center", gap: 8 }}>
+              <CheckCircle2 size={16} style={{ color: "var(--moss)" }} />
+              <span>
+                <strong>{lastSyncedInfo.count} patient(s)</strong> scored by CatBoost and added directly to the{" "}
+                <strong className="mono">{lastSyncedInfo.week}</strong> Top-50 Call List ({lastSyncedInfo.encounters.join(", ")}).
+              </span>
+            </div>
+            {onJumpToCallList && isPathAllowedForRole(user?.role, "/call-list") && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => onJumpToCallList(lastSyncedInfo.week)}
+              >
+                <span>Open Call List ({lastSyncedInfo.week})</span>
+                <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+        )}
 
         <label
           style={{
@@ -462,32 +591,64 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
           </div>
         )}
 
-        {/* Multi-patient Draft Selector Strip */}
-        {drafts.length > 1 && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", paddingTop: 4 }}>
-            {drafts.map((d, i) => {
-              const isSelected = activeDraft?.draft_id === d.draft_id;
-              const scored = scoredByDraft[d.draft_id];
-              const eid = editsByDraft[d.draft_id]?.encounter_id || d.extracted_fields?.encounter_id || `Patient #${i + 1}`;
-              return (
-                <button
-                  key={d.draft_id}
-                  type="button"
-                  className={`btn btn-sm ${isSelected ? "btn-primary" : ""}`}
-                  onClick={() => setSelectedDraftId(d.draft_id)}
-                >
-                  <span className="mono">{eid}</span>
-                  <span>·</span>
-                  <span>
-                    {scored
-                      ? `Scored ${((scored.patients?.[0]?.calibrated_risk_score ?? 0) * 100).toFixed(1)}%`
-                      : d.validation?.valid_for_confirmation
-                      ? "Ready"
-                      : "Review"}
-                  </span>
-                </button>
-              );
-            })}
+        {/* Clean Extracted Patient Batch Summary Table */}
+        {drafts.length >= 1 && (
+          <div className="table-wrap" style={{ maxHeight: 260, overflowY: "auto", marginTop: 4 }}>
+            <table className="clinical" style={{ fontSize: 12 }}>
+              <thead>
+                <tr>
+                  <th>Patient / Encounter</th>
+                  <th>Age · Sex</th>
+                  <th>Department</th>
+                  <th>Primary ICD-10</th>
+                  <th>Meds</th>
+                  <th>Target Date</th>
+                  <th>ML Risk &amp; Call List Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {drafts.map((d, i) => {
+                  const isSelected = activeDraft?.draft_id === d.draft_id;
+                  const scored = scoredByDraft[d.draft_id];
+                  const pat = scored?.patients?.[0];
+                  const ef = d.extracted_fields || {};
+                  const eid = editsByDraft[d.draft_id]?.encounter_id || ef.encounter_id || `Patient #${i + 1}`;
+                  const effDate =
+                    pat?.discharge_date ||
+                    (assignToSelectedDate && targetDischargeDate.trim() ? targetDischargeDate.trim() : ef.discharge_date || "Missing");
+                  return (
+                    <tr
+                      key={d.draft_id}
+                      style={{
+                        cursor: "pointer",
+                        background: isSelected ? "rgba(40, 124, 120, 0.08)" : undefined,
+                      }}
+                      onClick={() => setSelectedDraftId(d.draft_id)}
+                    >
+                      <td className="mono" style={{ fontWeight: 600 }}>{eid}</td>
+                      <td>
+                        {ef.age ?? "—"} · {ef.sex ?? "—"}
+                      </td>
+                      <td>{editsByDraft[d.draft_id]?.department || ef.department || "—"}</td>
+                      <td className="mono">{editsByDraft[d.draft_id]?.primary_dx_code || ef.primary_dx_code || "—"}</td>
+                      <td className="num">{ef.n_discharge_medications ?? 0}</td>
+                      <td className="mono">{effDate}</td>
+                      <td>
+                        {pat ? (
+                          <span className={`badge ${pat.calibrated_risk_score >= 0.2 ? "badge-danger" : "badge-teal"} mono`}>
+                            {((pat.calibrated_risk_score ?? 0) * 100).toFixed(1)}% · Synced ({pat.discharge_week_start})
+                          </span>
+                        ) : d.validation?.valid_for_confirmation ? (
+                          <span className="badge badge-ok">Ready for ML Sync</span>
+                        ) : (
+                          <span className="badge badge-warn">Needs Review</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -619,17 +780,34 @@ export const PdfIntakeWorkspace: React.FC<PdfIntakeWorkspaceProps> = ({
               </div>
             )}
 
-            {/* Multi-patient Identity Ambiguity Blocker */}
+            {/* Multi-patient Identity Ambiguity Blocker + 1-Click Split */}
             {activeDraft.requires_identity_resolution && (
-              <div className="glass-subtle" style={{ padding: 12, borderColor: "rgba(185, 28, 28, 0.4)" }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#991B1B", display: "flex", alignItems: "center", gap: 6 }}>
-                  <ShieldAlert size={15} /> Multi-Patient Identity Ambiguity Detected
+              <div className="glass-subtle" style={{ padding: 12, borderColor: "rgba(40, 124, 120, 0.45)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#991B1B", display: "flex", alignItems: "center", gap: 6 }}>
+                    <ShieldAlert size={15} /> Multi-Patient PDF Detected
+                  </div>
+                  {activeDraft.documents?.some((d: any) => (d.page_count || 1) > 1) && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={splitDraftMut.isPending}
+                      onClick={() => splitDraftMut.mutate(activeDraft.draft_id)}
+                    >
+                      <Scissors size={13} />
+                      <span>
+                        {splitDraftMut.isPending
+                          ? "Separating Patient Pages..."
+                          : "Separate Into Individual Patient Records"}
+                      </span>
+                    </button>
+                  )}
                 </div>
                 <div style={{ fontSize: 11.5, marginTop: 4 }}>
-                  Multiple identifiers were found across pages. Inspect the source PDF and verify which patient/encounter applies before confirming:
+                  Multiple patient/encounter identifiers were found across pages. Click <strong>Separate Into Individual Patient Records</strong> above to split safely without mixing patient data, or verify which single patient applies:
                 </div>
                 <ul style={{ margin: "6px 0", paddingLeft: 16, fontSize: 11 }}>
-                  {(activeDraft.ambiguous_identities || []).slice(0, 8).map((idItem: any, idx: number) => (
+                  {(activeDraft.ambiguous_identities || []).slice(0, 12).map((idItem: any, idx: number) => (
                     <li key={idx}>
                       <code>{idItem.field}</code> = <strong>{idItem.value}</strong> ({idItem.filename} p.{idItem.page_number})
                     </li>

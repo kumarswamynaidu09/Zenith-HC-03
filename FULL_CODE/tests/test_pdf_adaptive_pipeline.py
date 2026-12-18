@@ -189,3 +189,91 @@ def test_batch_pdf_api_isolation_preview_purge_and_ml_scoring(tmp_path: Path) ->
 
     # Official frozen submission remains untouched
     assert hashlib.sha256(sub_csv.read_bytes()).hexdigest() == sub_sha_before
+
+
+def test_multi_patient_pdf_split_target_date_and_call_list_auto_update(tmp_path: Path) -> None:
+    db_file = tmp_path / "pdf_multi_split.db"
+    demo_dir = Path(__file__).resolve().parents[1] / "demo_pdfs" / "demo"
+    multi_bytes = (demo_dir / "04_multi_patient_discharge_batch.pdf").read_bytes()
+
+    app = create_app(db_path=db_file)
+    with TestClient(app) as client:
+        reg_hdr = _login(client, "registrar1", os.environ["H3_STAFF_PASSWORD_REGISTRAR1"])
+        nurse_hdr = _login(client, "nurse1", os.environ["H3_STAFF_PASSWORD_NURSE1"])
+
+        # 1. Single-file endpoint detects multi-patient ambiguity and supports explicit /split
+        single_ext = client.post(
+            "/api/v1/onboarding/pdf/extract",
+            headers=reg_hdr,
+            files=[("files", ("04_multi_patient_discharge_batch.pdf", multi_bytes, "application/pdf"))],
+        )
+        assert single_ext.status_code == 200, single_ext.text
+        init_draft = single_ext.json()
+        assert init_draft["requires_identity_resolution"] is True
+        split_resp = client.post(
+            f"/api/v1/onboarding/pdf/drafts/{init_draft['draft_id']}/split",
+            headers=reg_hdr,
+        )
+        assert split_resp.status_code == 200, split_resp.text
+        assert len(split_resp.json()["drafts"]) == 6
+
+        # 2. Batch endpoint automatically separates cleanly into 6 independent ready drafts
+        ext_resp = client.post(
+            "/api/v1/onboarding/pdf/extract-batch",
+            headers=reg_hdr,
+            files=[("files", ("04_multi_patient_discharge_batch.pdf", multi_bytes, "application/pdf"))],
+        )
+        assert ext_resp.status_code == 200, ext_resp.text
+        bdata = ext_resp.json()
+        assert bdata["summary"]["patients_identified"] == 6
+        assert bdata["summary"]["records_ready_for_prediction"] == 6
+        assert all(d["validation"]["valid_for_confirmation"] for d in bdata["drafts"])
+
+        # Confirm all 6 into selected target discharge date 2025-12-22
+        items = [
+            {
+                "draft_id": d["draft_id"],
+                "confirm": True,
+                "fields": dict(d["extracted_fields"]),
+                "resolved_conflicts": {},
+                "target_discharge_date": "2025-12-22",
+                "note": "Split & assign to target week call list",
+            }
+            for d in bdata["drafts"]
+        ]
+        conf_resp = client.post(
+            "/api/v1/onboarding/pdf/confirm-batch",
+            headers=reg_hdr,
+            json={"items": items},
+        )
+        assert conf_resp.status_code == 200, conf_resp.text
+        cdata = conf_resp.json()
+        assert cdata["confirmed_count"] == 6
+        assert cdata["failed_count"] == 0
+
+        # Operational Call List for 2025-12-22 is automatically generated and contains all 6 records
+        wls = client.get("/api/v1/worklists?week=2025-12-22", headers=nurse_hdr).json()["items"]
+        assert len(wls) >= 1
+        wl_detail = client.get(f"/api/v1/worklists/{wls[0]['worklist_id']}", headers=nurse_hdr).json()
+        selected_encs = {r["primary_encounter_id"] for r in wl_detail["selected"]}
+        for idx in range(1, 7):
+            assert f"IPD-MULTI-0{idx}" in selected_encs
+
+        # Recording a completed 30-day outcome (0 or 1) automatically retrains shadow model
+        out_resp = client.post(
+            "/api/v1/outcomes/IPD-MULTI-01",
+            headers=nurse_hdr,
+            json={
+                "arrival_status": "completed_home",
+                "reporting_status": "manual_checkin",
+                "symptom_trajectory": "improving",
+                "surgical_complication_flag": False,
+                "observed_readmitted_30d": 0,
+                "clinical_notes": "30-day period completed safely with zero readmission.",
+            },
+        )
+        assert out_resp.status_code == 200, out_resp.text
+        odata = out_resp.json()
+        assert odata["observed_readmitted_30d"] == 0
+        assert odata.get("shadow_retraining", {}).get("status") == "completed"
+

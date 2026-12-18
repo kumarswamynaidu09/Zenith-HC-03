@@ -34,6 +34,7 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
   const [callStatus, setCallStatus] = useState<string>("follow_up_arranged");
   const [spokenSummary, setSpokenSummary] = useState<string>("");
   const [symptomState, setSymptomState] = useState<string>("stable");
+  const [outcome30d, setOutcome30d] = useState<"pending" | "0" | "1">("pending");
   const [showAdvancedControls, setShowAdvancedControls] = useState(false);
 
   const listQ = useQuery({
@@ -128,32 +129,43 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
           }),
         });
       }
-      await apiRequest(`/api/v1/outcomes/${encodeURIComponent(eid)}`, {
+      const effectiveReadmit =
+        outcome30d === "1" || callStatus === "readmitted" ? 1 : outcome30d === "0" ? 0 : null;
+      return apiRequest<any>(`/api/v1/outcomes/${encodeURIComponent(eid)}`, {
         method: "POST",
         body: JSON.stringify({
           arrival_status:
-            callStatus === "readmitted"
+            effectiveReadmit === 1
               ? "readmitted_unplanned"
-              : callStatus === "contact_completed"
+              : effectiveReadmit === 0 || callStatus === "contact_completed"
               ? "completed_home"
               : "expected_followup",
           reporting_status: "manual_checkin",
           symptom_trajectory: symptomState,
           surgical_complication_flag:
             callReviewRow.clinical_risk_category_code === "SURGICAL_OPERATION" && symptomState === "worsening",
-          observed_readmitted_30d: callStatus === "readmitted" ? 1 : null,
+          observed_readmitted_30d: effectiveReadmit,
           clinical_notes: noteTxt,
         }),
       });
     },
-    onSuccess: () => {
-      pushToast("Call discussion review & follow-up status saved.", "ok");
+    onSuccess: (res: any) => {
+      if (res?.shadow_retraining?.run_id) {
+        pushToast(
+          `Outcome recorded & model retrained (+1 rows: ${res.shadow_retraining.n_plus_one_rows}, AUC ${res.shadow_retraining.shadow_auc_roc ?? "—"}).`,
+          "ok"
+        );
+      } else {
+        pushToast("Call discussion review & follow-up status saved.", "ok");
+      }
       setSpokenSummary("");
+      setOutcome30d("pending");
       setCallReviewRow(null);
       qc.invalidateQueries({ queryKey: ["interventions", selectedWeek] });
       qc.invalidateQueries({ queryKey: ["worklists", selectedWeek] });
       qc.invalidateQueries({ queryKey: ["cohort-pulse"] });
       qc.invalidateQueries({ queryKey: ["patient-detail"] });
+      qc.invalidateQueries({ queryKey: ["shadow-status"] });
     },
     onError: (err: any) => pushToast(err?.detail || err?.message || "Failed to save call review", "error"),
   });
@@ -659,7 +671,15 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12.5 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span>Follow-Up Call Status</span>
-                      <select className="select" value={callStatus} onChange={(e) => setCallStatus(e.target.value)}>
+                      <select
+                        className="select"
+                        value={callStatus}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setCallStatus(v);
+                          if (v === "readmitted") setOutcome30d("1");
+                        }}
+                      >
                         <option value="follow_up_arranged">Follow-Up Arranged</option>
                         <option value="contact_completed">Contact Completed</option>
                         <option value="contact_attempted">No Answer / Retry Needed</option>
@@ -676,6 +696,21 @@ export const CallListPage: React.FC<{ selectedWeek: string; initialTab?: "select
                       </select>
                     </label>
                   </div>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>
+                    <span>30-Day Discharge Period Result (Continual Model Feedback)</span>
+                    <select
+                      className="select"
+                      value={outcome30d}
+                      onChange={(e) => setOutcome30d(e.target.value as "pending" | "0" | "1")}
+                    >
+                      <option value="pending">Pending — Still within 30-day window</option>
+                      <option value="0">30-Day Period Over — Recovered Safely (Not Readmitted = 0)</option>
+                      <option value="1">Unplanned 30-Day Readmission Occurred (Readmitted = 1)</option>
+                    </select>
+                    <span style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+                      Recording a completed 30-day outcome (0 or 1) automatically triggers +1 shadow retraining while preserving frozen h3_prod_v1.1.0.
+                    </span>
+                  </label>
                   <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>
                     <span>What the Patient / Family Spoke About (Follow-Up Review Note)</span>
                     <textarea

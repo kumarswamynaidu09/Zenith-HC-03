@@ -487,7 +487,21 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             resolved_conflicts=body.resolved_conflicts,
             resolve_ambiguous_identity=body.resolve_ambiguous_identity,
             enroll_for_recovery=body.enroll_for_recovery,
+            target_discharge_date=body.target_discharge_date,
             note=body.note,
+            actor=user["sub"],
+            actor_role=user["role"],
+        )
+
+    @app.post("/api/v1/onboarding/pdf/drafts/{draft_id}/split", tags=["Documents & PDF Onboarding"])
+    @app.post("/api/v1/documents/drafts/{draft_id}/split", tags=["Documents & PDF Onboarding"])
+    def split_multi_patient_pdf_draft(
+        draft_id: str,
+        user: dict = Depends(require_permission("documents:write")),
+        svc: H3ApplicationService = Depends(get_svc),
+    ) -> dict[str, Any]:
+        return svc.split_pdf_draft_by_patient(
+            draft_id=draft_id,
             actor=user["sub"],
             actor_role=user["role"],
         )
@@ -558,6 +572,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "resolved_conflicts": it.resolved_conflicts,
                 "resolve_ambiguous_identity": it.resolve_ambiguous_identity,
                 "enroll_for_recovery": it.enroll_for_recovery,
+                "target_discharge_date": it.target_discharge_date,
                 "note": it.note,
             }
             for it in body.items
