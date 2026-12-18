@@ -67,6 +67,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
   const reducedMotion = useReducedMotion();
   const nav = React.useRef<HTMLElement>(null);
   React.useEffect(() => {
@@ -75,9 +78,6 @@ export const AppShell: React.FC<AppShellProps> = ({
       nav.current.scrollLeft = link.offsetLeft - (nav.current.clientWidth - link.offsetWidth) / 2;
     }
   }, [location.pathname, collapsed, navOpen]);
-  const [navOpen, setNavOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-
   const flowStages = [
     {
       step: "1",
