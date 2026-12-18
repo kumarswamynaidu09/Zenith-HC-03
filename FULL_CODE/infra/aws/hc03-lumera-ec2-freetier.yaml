@@ -43,6 +43,16 @@ Parameters:
     Default: "false"
     AllowedValues: ["true", "false"]
     Description: Set true to add CloudFront HTTPS CDN if account supports CloudFront without verification hold; false uses EC2 Caddy automatic HTTPS
+  DatabaseUrl:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional PostgreSQL (Neon) connection string for staff credential authentication
+  GroqApiKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional Groq API key for AI clinical analysis notes
   LatestAl2023Ami:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
@@ -201,6 +211,14 @@ Resources:
           H3_BACKUP_S3_BUCKET=${BackupAndArtifactsBucket}
           AWS_REGION=${AWS::Region}
           EOF
+          DB_URL_VAL='${DatabaseUrl}'
+          GROQ_KEY_VAL='${GroqApiKey}'
+          if [ -n "$DB_URL_VAL" ]; then
+            printf 'H3_DATABASE_URL=%s\n' "$DB_URL_VAL" >> /etc/hc03/hc03.env
+          fi
+          if [ -n "$GROQ_KEY_VAL" ]; then
+            printf 'GROQ_API_KEY=%s\n' "$GROQ_KEY_VAL" >> /etc/hc03/hc03.env
+          fi
           chown root:hc03 /etc/hc03/hc03.env
           chmod 640 /etc/hc03/hc03.env
 
