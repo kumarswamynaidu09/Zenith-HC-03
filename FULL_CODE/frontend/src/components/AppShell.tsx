@@ -1,4 +1,3 @@
-import "../styles/staff.css";
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
@@ -149,10 +148,11 @@ export const AppShell: React.FC<AppShellProps> = ({
     { to: "/audit", label: "Audit History", icon: ShieldCheck, perm: "audit:read" },
   ].filter((item) => hasPermission(item.perm) && isPathAllowedForRole(user?.role, item.to));
 
+  const destinations = [...primaryNav, ...secondaryNav];
   const groups = [
     { name: "Patient care", links: primaryNav.filter(item => ["/dashboard", "/registration", "/patients", "/call-list", "/recovery"].includes(item.to)) },
-    { name: "Coordination", links: [...primaryNav, ...secondaryNav].filter(item => ["/agent-activity", "/care-journey", "/team-workload", "/connected-care"].includes(item.to)) },
-    { name: "Insights & oversight", links: [...primaryNav, ...secondaryNav].filter(item => ["/risk-analytics", "/fairness", "/model-info", "/config", "/audit"].includes(item.to)) },
+    { name: "Coordination", links: destinations.filter(item => ["/agent-activity", "/care-journey", "/team-workload", "/connected-care"].includes(item.to)) },
+    { name: "Insights & oversight", links: destinations.filter(item => ["/risk-analytics", "/fairness", "/model-info", "/config", "/audit"].includes(item.to)) },
   ];
 
   return (
@@ -195,26 +195,26 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div key={group.name} className="nav-section">
               {!collapsed && <div className="nav-category">{group.name}</div>}
               {group.links.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-                onClick={() => setNavOpen(false)}
-                title={collapsed ? item.label : undefined}
-                aria-label={item.label}
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
-                      transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }} />}
-                    <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
-                    {!collapsed && <span>{item.label}</span>}
-                  </>
-                )}
-              </NavLink>
-            );
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+                    onClick={() => setNavOpen(false)}
+                    title={collapsed ? item.label : undefined}
+                    aria-label={item.label}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <motion.span className="nav-highlight" layoutId="active-navigation"
+                          transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }} />}
+                        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+                        {!collapsed && <span>{item.label}</span>}
+                      </>
+                    )}
+                  </NavLink>
+                );
               })}
             </div>
           ))}

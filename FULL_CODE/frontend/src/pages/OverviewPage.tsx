@@ -1,15 +1,13 @@
-import { ChartColumn as SectionIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, AlertTriangle } from "lucide-react";
+import { ArrowRight, AlertTriangle, CalendarRange, ChartColumn, HeartPulse, PhoneCall, UsersRound } from "lucide-react";
 import { apiRequest } from "../api/client";
 import type { DashboardResponse, PatientListItem, WeekSummary } from "../api/types";
 import { useAuth } from "../context/AuthContext";
 import { CapacityRing, RiskSpectrumBar, WeeklyTrendChart } from "../components/VisualWidgets";
 import { PatientIntelligenceDrawer } from "../components/PatientIntelligenceDrawer";
 import { CountUp, SkeletonPanel, SpotlightCard } from "../components/reactbits/MotionPrimitives";
-import MagicBento from "../components/reactbits/MagicBento";
 
 export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek }) => {
   const { user } = useAuth();
@@ -98,18 +96,31 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
 
   return (
     <div className="workspace-stack">
+      <section className="outreach" aria-label="Weekly Outreach Allocation">
+        <div>
+          <div className="outreach-label"><PhoneCall size={15} /> Weekly Outreach Allocation</div>
+          <h2>{d.selected_patient_count} {d.selected_patient_count === 1 ? "patient" : "patients"} selected for outreach</h2>
+          <p>{d.weekly_patient_volume} unique patients this week · {d.weekly_outreach_capacity} outreach slots</p>
+          <div className="outreach-actions">
+            <button type="button" className="btn btn-primary" onClick={() => navigate("/call-list")}>
+              Priority Call List <ArrowRight size={16} />
+            </button>
+            <button type="button" className="btn" onClick={() => navigate("/patients")}>All Patients</button>
+          </div>
+        </div>
+      </section>
       {/* Focused 4-Metric KPI Strip */}
       <section className="grid-kpi" aria-label="Overview key metrics">
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label">Total Encounters</div>
+          <div className="kpi-label"><UsersRound size={17} aria-hidden="true" />Total Encounters</div>
           <div className="kpi-value">
             <CountUp to={d.total_discharge_encounters} />
           </div>
-          <div className="kpi-sub">{d.weekly_encounter_volume} in week {d.selected_week}</div>
+          <div className="kpi-sub">{d.weekly_encounter_volume} this week</div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label">High-Priority Patients</div>
+          <div className="kpi-label"><PhoneCall size={17} aria-hidden="true" />High-Priority Patients</div>
           <div className="kpi-value">
             <CountUp to={d.selected_patient_count} />
           </div>
@@ -117,113 +128,37 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label">Average Predicted Risk</div>
+          <div className="kpi-label"><HeartPulse size={17} aria-hidden="true" />Average Predicted Risk</div>
           <div className="kpi-value">
             <CountUp to={avgRiskPct} decimals={1} suffix="%" />
           </div>
-          <div className="kpi-sub">Calibrated week mean ({d.selected_week})</div>
+          <div className="kpi-sub">Calibrated weekly mean</div>
         </SpotlightCard>
 
         <SpotlightCard className="kpi-card">
-          <div className="kpi-label">Weekly Outreach Capacity</div>
-          <div className="kpi-value">
-            <CountUp to={d.weekly_outreach_capacity} />
+          <div className="kpi-label"><CalendarRange size={17} aria-hidden="true" />Weekly Outreach Capacity</div>
+          <div className="capacity-detail">
+            <div>
+              <div className="kpi-value"><CountUp to={d.weekly_outreach_capacity} /></div>
+              <div className="kpi-sub">{d.remaining_capacity} open slots remaining</div>
+            </div>
+            <CapacityRing selected={d.selected_patient_count} capacity={d.weekly_outreach_capacity} />
           </div>
-          <div className="kpi-sub">{d.remaining_capacity} open slots remaining</div>
         </SpotlightCard>
       </section>
 
-      {/* MagicBento Interactive Graph Workspace */}
-      <section aria-label="Overview analytics bento">
-        <MagicBento
-          columns={4}
-          rowHeight={188}
-          gap={18}
-          radius={16}
-          theme="dark"
-          glowColor="#8bd8c1"
-          enableBorderGlow={true}
-          enableSpotlight={true}
-          spotlightRadius={320}
-          clickEffect={true}
-          items={[
-            {
-              id: "weekly-volume",
-              label: `${d.selected_week} · ${d.weekly_patient_volume} Patients`,
-              title: "Weekly Discharge Volume (26 Weeks)",
-              description: "Highlighted bar marks the selected week. Hover any bar to inspect weekly volume and escalations.",
-              visual: "analytics",
-              colSpan: 2,
-              rowSpan: 2,
-              content: (
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: 12 }}>
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-                      <h2 className="panel-title"><SectionIcon className="section-icon" size={18} aria-hidden="true" />Weekly Discharge Volume (26 Weeks)</h2>
-                      <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                        {d.selected_week}: {d.weekly_patient_volume} unique patients
-                      </span>
-                    </div>
-                    <p className="panel-sub" style={{ marginTop: 4 }}>
-                      Highlighted bar marks the selected week. Hover any bar to inspect weekly volume and escalations.
-                    </p>
-                  </div>
-                  <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
-                    <WeeklyTrendChart weeks={weeksQ.data?.weeks || []} selectedWeek={d.selected_week} />
-                  </div>
-                </div>
-              ),
-            },
-            {
-              id: "risk-distribution",
-              label: "Calibrated Cohort",
-              title: `Compact Risk Distribution (${d.weekly_encounter_volume} discharges)`,
-              visual: "dashboard",
-              colSpan: 2,
-              rowSpan: 1,
-              content: (
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                    <h2 className="panel-title">Compact Risk Distribution</h2>
-                    <span className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
-                      {d.weekly_encounter_volume} discharges in {d.selected_week}
-                    </span>
-                  </div>
-                  <RiskSpectrumBar bins={d.risk_distribution || []} />
-                </div>
-              ),
-            },
-            {
-              id: "outreach-allocation",
-              label: "Outreach Ceiling",
-              title: "Weekly Outreach Allocation",
-              visual: "collaboration",
-              colSpan: 2,
-              rowSpan: 1,
-              content: (
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                    <div>
-                      <h2 className="panel-title">Weekly Outreach Allocation</h2>
-                      <p className="panel-sub">Capacity capped at {d.weekly_outreach_capacity} patients per week.</p>
-                    </div>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button type="button" className="btn btn-primary" onClick={() => navigate("/call-list")}>
-                        Priority Call List <ArrowRight size={14} />
-                      </button>
-                      <button type="button" className="btn" onClick={() => navigate("/patients")}>
-                        All Patients
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{ padding: "10px 14px", background: "var(--mist-soft)", border: "1px solid var(--hairline)", borderRadius: 12 }}>
-                    <CapacityRing selected={d.selected_patient_count} capacity={d.weekly_outreach_capacity} />
-                  </div>
-                </div>
-              ),
-            },
-          ]}
-        />
+      <section className="overview-charts" aria-label="Overview analytics bento">
+        <div className="panel weekly-volume">
+          <h2 className="panel-title"><ChartColumn className="section-icon" size={18} aria-hidden="true" />Weekly Discharge Volume (26 Weeks)</h2>
+          <p className="panel-sub">{d.selected_week} · {d.weekly_patient_volume} unique patients</p>
+          <WeeklyTrendChart weeks={weeksQ.data?.weeks || []} selectedWeek={d.selected_week} />
+          <div className="panel-sub">Highlighted bar marks the selected week. Hover any bar to inspect weekly volume and escalations.</div>
+        </div>
+        <div className="panel risk-mix">
+          <h2 className="panel-title">Compact Risk Distribution</h2>
+          <p className="panel-sub">{d.weekly_encounter_volume} discharges in {d.selected_week}</p>
+          <RiskSpectrumBar bins={d.risk_distribution || []} />
+        </div>
       </section>
 
       {/* Priority Call-List Preview */}
@@ -231,7 +166,7 @@ export const OverviewPage: React.FC<{ selectedWeek: string }> = ({ selectedWeek 
         <div style={{ padding: "0 24px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div>
             <h2 className="panel-title">Priority Call-List Preview</h2>
-            <div className="panel-sub">Top highest-risk discharges in {d.selected_week}. Click any row to inspect TreeSHAP explanations.</div>
+            <div className="panel-sub">Highest-risk discharges in {d.selected_week}. Click any row to inspect TreeSHAP explanations.</div>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => navigate("/call-list")}>
             Open Full Call List <ArrowRight size={13} />

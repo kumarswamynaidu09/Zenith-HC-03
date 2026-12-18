@@ -61,7 +61,7 @@ export const RiskSpectrumBar: React.FC<{
   const total = Math.max(1, bins.reduce((a, b) => a + b.cnt, 0));
   const palette = ["var(--chart-blue)", "var(--chart-teal)", "var(--mint)", "var(--warn)", "var(--chart-red)"];
   return (
-    <div>
+    <div className="risk-spectrum">
       <div style={{ display: "flex", height: 9, borderRadius: 6, overflow: "hidden", background: "var(--chart-grid)", gap: 2 }}>
         {bins.map((b, i) => (
           <div
@@ -118,6 +118,7 @@ export const WeeklyTrendChart: React.FC<{
                 height={barH}
                 rx="3"
                 fill={isSel ? "var(--mint)" : "var(--chart-blue)"}
+                fillOpacity={isSel ? 1 : 0.7}
               >
                 <title>{`${wk.week}: ${wk.n_unique_entities} unique patients, ${wk.n_escalations} escalations`}</title>
               </rect>
