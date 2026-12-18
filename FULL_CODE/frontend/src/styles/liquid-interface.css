@@ -154,3 +154,26 @@ body:has(.app-shell) .modal-center-backdrop { backdrop-filter:blur(8px) saturate
   .app-shell .nav-highlight::before { animation:jelly-pool 4.5s ease-in-out infinite; }
   .app-shell .kpi-card:is(:hover,:focus-within)::after { animation:jelly-pool 2.8s ease-in-out infinite; }
 }
+
+/* The anatomy and call-review portals share the material styling with the workspace. */
+body:has(.app-shell) :is(.modal-center,.patient-preview) {
+  --dialog-edge:color-mix(in srgb,var(--mint) 21%,var(--line));
+  --dialog-glint:#ffffff1b;
+  background-image:linear-gradient(145deg,color-mix(in srgb,var(--surface) 95%,var(--mint)),var(--surface) 38%);
+}
+[data-theme=light] body:has(.app-shell) :is(.modal-center,.patient-preview) { --dialog-glint:#fff; }
+body:has(.app-shell) .modal-center :is(.panel,.glass-subtle,.glass-accent,.anatomy-focus),.patient-preview .preview-diagnosis {
+  border-radius:20px 16px 19px 16px;
+  box-shadow:inset 0 1px 0 var(--dialog-glint);
+}
+body:has(.app-shell) .modal-center :is(.btn,.input,.select,textarea),.patient-preview .preview-heading button {
+  border-radius:14px 17px 14px 17px;
+  border-color:var(--dialog-edge);
+  box-shadow:inset 0 1px 0 var(--dialog-glint),0 3px 8px #073e3a0d;
+}
+body:has(.app-shell) .modal-center .btn-primary {
+  background-image:linear-gradient(160deg,#ffffff24,transparent 50%,#00534215);
+  border-color:var(--mint); box-shadow:inset 0 1px 1px #ffffff55,0 4px 9px #067f6a23;
+}
+body:has(.app-shell) .modal-center .anatomy-focus__view-switch { border-radius:17px; }
+body:has(.app-shell) .modal-center .anatomy-focus__view-switch button { border-radius:12px; }
